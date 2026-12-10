@@ -8,7 +8,6 @@ import {
   Maximize2,
   ChevronUp,
   ChevronDown,
-  BookOpen,
   Lightbulb,
 } from 'lucide-react';
 import { AppMode, FaceRegion } from '../types/face';
@@ -226,11 +225,6 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                           <span>{item.advice}</span>
                         </div>
                       )}
-
-                      <div className="mt-2 flex items-center gap-1 text-[11px] text-[#9A8A80]">
-                        <BookOpen className="w-3 h-3" />
-                        <span>출처: {item.source}</span>
-                      </div>
                     </div>
                   );
                 })}
@@ -258,10 +252,6 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                     <p className="text-sm text-[#3E332C] mt-1.5 leading-relaxed">
                       {trait.interpretation}
                     </p>
-                    <div className="mt-2 flex items-center gap-1 text-[11px] text-[#9A8A80]">
-                      <BookOpen className="w-3 h-3" />
-                      <span>출처: {trait.source}</span>
-                    </div>
                   </div>
                 ))}
               </div>
