@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   Droplets,
@@ -9,6 +9,12 @@ import {
   BookmarkPlus,
   Trash2,
   Eye,
+  Camera,
+  Upload,
+  RotateCcw,
+  Wand2,
+  Loader2,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   CHALSAEK_ZONES,
@@ -18,6 +24,7 @@ import {
   TenseState,
   AuraState,
 } from '../data/chalsaekData';
+import { analyzeFaceImage, FaceAnalysisResult } from '../utils/faceVisionAnalyzer';
 
 interface ChalsaekRecord {
   id: string;
@@ -37,6 +44,16 @@ export const ChalsaekWizard: React.FC = () => {
   const [luster, setLuster] = useState<LusterState>('glossy');
   const [tense, setTense] = useState<TenseState>('present');
   const [aura, setAura] = useState<AuraState>('warm');
+
+  // Photo/Camera AI analysis states
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<FaceAnalysisResult | null>(null);
+
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+
   const [history, setHistory] = useState<ChalsaekRecord[]>(() => {
     try {
       const saved = localStorage.getItem(HISTORY_KEY);
@@ -54,9 +71,62 @@ export const ChalsaekWizard: React.FC = () => {
     }
   }, [history]);
 
+  useEffect(() => {
+    return () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+    };
+  }, [photoUrl]);
+
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const nextUrl = URL.createObjectURL(file);
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoUrl(nextUrl);
+    setAnalysisError(null);
+    setAnalysisResult(null);
+    setIsAnalyzing(true);
+
+    try {
+      const img = new Image();
+      img.src = nextUrl;
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('이미지를 불러올 수 없습니다.'));
+      });
+      const res = await analyzeFaceImage(img);
+      setAnalysisResult(res);
+      const matched = res.rois.find((r) => r.zoneId === zoneId) ?? res.rois[0];
+      if (matched) {
+        setZoneId(matched.zoneId);
+        setColorId(matched.suggestedColorId);
+        setLuster(matched.suggestedLuster);
+      }
+    } catch (err) {
+      setAnalysisError(
+        err instanceof Error ? err.message : '얼굴 분석 중 오류가 발생했습니다.',
+      );
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleResetPhoto = () => {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoUrl(null);
+    setAnalysisResult(null);
+    setAnalysisError(null);
+  };
+
   const zone = CHALSAEK_ZONES.find((z) => z.id === zoneId) ?? CHALSAEK_ZONES[0];
   const color = CHALSAEK_COLORS.find((c) => c.id === colorId) ?? CHALSAEK_COLORS[0];
   const tenseData = TENSE_INFO[tense];
+  const activeRoi = analysisResult?.rois.find((r) => r.zoneId === zoneId) ?? null;
+  const activeRoiSuggestedColor = activeRoi
+    ? CHALSAEK_COLORS.find((c) => c.id === activeRoi.suggestedColorId)
+    : null;
 
   const baseVerdict = luster === 'glossy' ? color.glossyVerdict : color.dullVerdict;
   const finalVerdict =
@@ -90,73 +160,229 @@ export const ChalsaekWizard: React.FC = () => {
 
   return (
     <div className="space-y-3.5">
-      {/* Intro & Mini Interactive Zone Selector */}
+      {/* Step 1: Zone Selector + On-Device Photo/Camera Analyzer */}
       <div className="rounded-3xl bg-white border border-[#E9E0D6] p-3.5 shadow-xs space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-extrabold text-[#14233C] flex items-center gap-1.5">
               <Eye className="w-4 h-4 text-[#9E3B57]" />
-              <span>1. 기색·찰색 부위 선택</span>
+              <span>1. 기색·찰색 부위 &amp; 사진 분석</span>
             </h2>
             <p className="text-[11px] text-[#7A6A60] mt-0.5">
-              자연광 아래 약 30cm 거리에서 본 부위를 터치하세요
+              내 얼굴 사진을 올리거나 기본 도해에서 부위를 선택하세요
             </p>
           </div>
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F5EFE8] text-[#5C4E45]">
+          <span className="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F5EFE8] text-[#5C4E45]">
             {zone.name}
           </span>
         </div>
 
-        {/* Mini Clickable Face */}
-        <div className="relative w-full max-w-[240px] mx-auto overflow-hidden rounded-2xl border border-[#EDE4DA]">
-          <img
-            src="/images/face-center.png"
-            alt="기색 찰색 부위 지도"
-            className="w-full h-auto block pointer-events-none"
+        {/* Camera / Upload Controls */}
+        <div className="grid grid-cols-2 gap-1.5">
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="user"
+            onChange={handleFileSelected}
+            className="hidden"
           />
-          <svg viewBox="0 0 720 1024" className="absolute inset-0 w-full h-full">
-            {CHALSAEK_ZONES.map((z) => {
-              const active = z.id === zoneId;
-              return (
-                <g
-                  key={z.id}
-                  onClick={() => setZoneId(z.id)}
-                  className="cursor-pointer"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={z.name}
-                >
-                  <circle
-                    cx={z.cx}
-                    cy={z.cy}
-                    r={active ? 34 : 24}
-                    fill={active ? 'rgba(20, 35, 60, 0.25)' : 'rgba(158, 59, 87, 0.14)'}
-                    stroke={active ? '#14233C' : '#FFFFFF'}
-                    strokeWidth={active ? 4 : 2}
-                  />
-                  <rect
-                    x={z.cx - 48}
-                    y={z.cy + 26}
-                    width={96}
-                    height={24}
-                    rx={12}
-                    fill={active ? '#14233C' : 'rgba(38, 31, 27, 0.72)'}
-                  />
-                  <text
-                    x={z.cx}
-                    y={z.cy + 42}
-                    textAnchor="middle"
-                    fill="#FFFFFF"
-                    fontSize="13"
-                    fontWeight="700"
-                  >
-                    {z.name.split('(')[0].trim()}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+          <input
+            ref={uploadInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileSelected}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => cameraInputRef.current?.click()}
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#14233C] text-white text-xs font-bold hover:bg-[#1E3356] transition-colors"
+          >
+            <Camera className="w-3.5 h-3.5" />
+            <span>카메라 촬영</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => uploadInputRef.current?.click()}
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#F5EFE8] text-[#261F1B] border border-[#E5DBD0] text-xs font-bold hover:bg-[#EDE4DA] transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>사진 불러오기</span>
+          </button>
         </div>
+
+        <div className="flex items-center justify-center gap-1 text-[10px] text-[#7A6A60]">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+          <span>사진은 서버로 전송되지 않고 기기 내에서만 분석됩니다.</span>
+        </div>
+
+        {/* Face Canvas: Either User Photo with AI Landmarks OR Default Face Map */}
+        {photoUrl ? (
+          <div className="space-y-2">
+            <div className="relative w-full max-w-[300px] mx-auto overflow-hidden rounded-2xl border border-[#EDE4DA] bg-[#FBF8F4]">
+              <img src={photoUrl} alt="업로드된 얼굴 사진" className="w-full h-auto block" />
+
+              {isAnalyzing && (
+                <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px] flex flex-col items-center justify-center text-white gap-2 p-4 text-center">
+                  <Loader2 className="w-7 h-7 animate-spin" />
+                  <span className="text-xs font-bold">
+                    얼굴 부위와 색·윤기를 분석하고 있습니다...
+                  </span>
+                </div>
+              )}
+
+              {analysisResult && (
+                <svg
+                  viewBox={`0 0 ${analysisResult.width} ${analysisResult.height}`}
+                  className="absolute inset-0 w-full h-full"
+                >
+                  {analysisResult.rois.map((roi) => {
+                    const active = roi.zoneId === zoneId;
+                    const zoneMeta = CHALSAEK_ZONES.find((z) => z.id === roi.zoneId);
+                    const cx = roi.x * analysisResult.width;
+                    const cy = roi.y * analysisResult.height;
+                    const rBase = Math.max(14, Math.min(analysisResult.width, analysisResult.height) * 0.045);
+                    return (
+                      <g
+                        key={roi.zoneId}
+                        onClick={() => setZoneId(roi.zoneId)}
+                        className="cursor-pointer"
+                      >
+                        <circle
+                          cx={cx}
+                          cy={cy}
+                          r={active ? rBase * 1.25 : rBase}
+                          fill={active ? 'rgba(20, 35, 60, 0.28)' : 'rgba(158, 59, 87, 0.14)'}
+                          stroke={active ? '#14233C' : '#FFFFFF'}
+                          strokeWidth={active ? 3.5 : 2}
+                        />
+                        {zoneMeta && (
+                          <text
+                            x={cx}
+                            y={cy + rBase + 14}
+                            textAnchor="middle"
+                            fill="#FFFFFF"
+                            stroke="#14233C"
+                            strokeWidth={3}
+                            paintOrder="stroke"
+                            fontSize="12"
+                            fontWeight="700"
+                          >
+                            {zoneMeta.name.split('(')[0].trim()}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                </svg>
+              )}
+            </div>
+
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={handleResetPhoto}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A6A60] px-2.5 py-1 rounded-full bg-[#F5EFE8] hover:text-[#261F1B]"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>기본 도해로 돌아가기</span>
+              </button>
+            </div>
+
+            {analysisError && (
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-800 text-center">
+                {analysisError}
+              </div>
+            )}
+
+            {activeRoi && activeRoiSuggestedColor && (
+              <div className="rounded-2xl bg-[#14233C]/5 border border-[#14233C]/15 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-5 h-5 rounded-full border border-black/20 shrink-0"
+                      style={{
+                        backgroundColor: `rgb(${activeRoi.rgb[0]}, ${activeRoi.rgb[1]}, ${activeRoi.rgb[2]})`,
+                      }}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#14233C] truncate">
+                        AI 보조 관찰: {activeRoiSuggestedColor.name} ·{' '}
+                        {activeRoi.suggestedLuster === 'glossy' ? '윤기 있음' : '윤기 없음'}
+                      </div>
+                      <div className="text-[11px] text-[#5C4E45] truncate">
+                        윤기 지수 {activeRoi.lusterScore}/100 · {activeRoi.note}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setColorId(activeRoi.suggestedColorId);
+                      setLuster(activeRoi.suggestedLuster);
+                    }}
+                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#14233C] text-white text-[11px] font-bold"
+                  >
+                    <Wand2 className="w-3 h-3" />
+                    <span>적용</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Default Mini Clickable Face */
+          <div className="relative w-full max-w-[240px] mx-auto overflow-hidden rounded-2xl border border-[#EDE4DA]">
+            <img
+              src="/images/face-center.png"
+              alt="기색 찰색 부위 지도"
+              className="w-full h-auto block pointer-events-none"
+            />
+            <svg viewBox="0 0 720 1024" className="absolute inset-0 w-full h-full">
+              {CHALSAEK_ZONES.map((z) => {
+                const active = z.id === zoneId;
+                return (
+                  <g
+                    key={z.id}
+                    onClick={() => setZoneId(z.id)}
+                    className="cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={z.name}
+                  >
+                    <circle
+                      cx={z.cx}
+                      cy={z.cy}
+                      r={active ? 34 : 24}
+                      fill={active ? 'rgba(20, 35, 60, 0.25)' : 'rgba(158, 59, 87, 0.14)'}
+                      stroke={active ? '#14233C' : '#FFFFFF'}
+                      strokeWidth={active ? 4 : 2}
+                    />
+                    <rect
+                      x={z.cx - 48}
+                      y={z.cy + 26}
+                      width={96}
+                      height={24}
+                      rx={12}
+                      fill={active ? '#14233C' : 'rgba(38, 31, 27, 0.72)'}
+                    />
+                    <text
+                      x={z.cx}
+                      y={z.cy + 42}
+                      textAnchor="middle"
+                      fill="#FFFFFF"
+                      fontSize="13"
+                      fontWeight="700"
+                    >
+                      {z.name.split('(')[0].trim()}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        )}
 
         {/* Zone Chips */}
         <div className="flex flex-wrap gap-1.5">
