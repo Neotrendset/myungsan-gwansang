@@ -3,3 +3,8 @@ dist
 .DS_Store
 .wrangler
 *.local
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
