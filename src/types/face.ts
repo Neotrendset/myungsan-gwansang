@@ -1,4 +1,4 @@
-export type AppMode = 'health' | 'physiognomy';
+export type AppMode = 'health' | 'physiognomy' | 'chalsaek';
 export type SubViewType = 'face' | 'eye' | 'tongue' | 'ear' | 'nail';
 
 export interface AgeMapping {

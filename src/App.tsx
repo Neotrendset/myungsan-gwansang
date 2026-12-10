@@ -11,6 +11,7 @@ import {
   Plus,
   BookMarked,
   Layers,
+  Eye,
 } from 'lucide-react';
 import { AppMode, FaceRegion, SubViewType } from './types/face';
 import {
@@ -28,6 +29,7 @@ import { BottomSheet } from './components/BottomSheet';
 import { SearchModal } from './components/SearchModal';
 import { ChecklistModal } from './components/ChecklistModal';
 import { PhysiognomyGuideModal } from './components/PhysiognomyGuideModal';
+import { ChalsaekWizard } from './components/ChalsaekWizard';
 
 const SUB_VIEWS: { id: SubViewType; label: string }[] = [
   { id: 'face', label: '정면 얼굴' },
@@ -145,7 +147,11 @@ export function App() {
                   명산 관상컨설팅
                 </h1>
               </div>
-              <p className="text-[11px] text-[#7A6A60] mt-0.5 truncate">{viewInfo.subtitle}</p>
+              <p className="text-[11px] text-[#7A6A60] mt-0.5 truncate">
+                {mode === 'chalsaek'
+                  ? '윤기·시제·색채로 오늘의 기색과 찰색을 판독합니다'
+                  : viewInfo.subtitle}
+              </p>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -183,66 +189,91 @@ export function App() {
           </div>
 
           {/* Mode Toggle */}
-          <div className="grid grid-cols-2 gap-1.5 mt-2.5 p-1 bg-[#EFE7DD] rounded-2xl">
+          <div className="grid grid-cols-3 gap-1 mt-2.5 p-1 bg-[#EFE7DD] rounded-2xl">
             <button
               type="button"
               onClick={() => {
                 setMode('health');
                 setHighlightedRegionId(null);
               }}
-              className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
                 mode === 'health'
                   ? 'bg-white text-[#9E3B57] shadow-sm'
                   : 'text-[#7A6A60]'
               }`}
             >
-              <HeartPulse className="w-4 h-4" />
-              <span>건강 · 내장기관</span>
+              <HeartPulse className="w-3.5 h-3.5" />
+              <span>건강 · 장기</span>
             </button>
             <button
               type="button"
-              onClick={() => setMode('physiognomy')}
-              className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
+              onClick={() => {
+                setMode('physiognomy');
+                setSelectedRegion(null);
+              }}
+              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
                 mode === 'physiognomy'
                   ? 'bg-white text-[#9A6B2F] shadow-sm'
                   : 'text-[#7A6A60]'
               }`}
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>관상 · 운세</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('chalsaek');
+                setSelectedRegion(null);
+                setHighlightedRegionId(null);
+              }}
+              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
+                mode === 'chalsaek'
+                  ? 'bg-white text-[#14233C] shadow-sm'
+                  : 'text-[#7A6A60]'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>기색 · 찰색</span>
             </button>
           </div>
 
           {/* Sub-view Navigation Pills */}
-          <div className="flex gap-1.5 mt-2.5 overflow-x-auto no-scrollbar">
-            {SUB_VIEWS.map((tab) => {
-              const active = subView === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setSubView(tab.id);
-                    setSelectedRegion(null);
-                    setHighlightedRegionId(null);
-                    setIsZoomed(false);
-                  }}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                    active
-                      ? 'bg-[#261F1B] text-white shadow-xs'
-                      : 'bg-white text-[#6B5B51] border border-[#E5DBD0]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {mode !== 'chalsaek' && (
+            <div className="flex gap-1.5 mt-2.5 overflow-x-auto no-scrollbar">
+              {SUB_VIEWS.map((tab) => {
+                const active = subView === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setSubView(tab.id);
+                      setSelectedRegion(null);
+                      setHighlightedRegionId(null);
+                      setIsZoomed(false);
+                    }}
+                    className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-[#261F1B] text-white shadow-xs'
+                        : 'bg-white text-[#6B5B51] border border-[#E5DBD0]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </header>
 
         {/* Main Interactive Canvas */}
         <main className="flex-1 px-4 pt-3.5 space-y-3.5">
-          {/* 유년도 Age Slider (Physiognomy + Front Face) */}
+          {mode === 'chalsaek' ? (
+            <ChalsaekWizard />
+          ) : (
+            <>
+              {/* 유년도 Age Slider (Physiognomy + Front Face) */}
           {mode === 'physiognomy' && subView === 'face' && (
             <div className="rounded-2xl bg-white border border-[#E5DBD0] p-3 shadow-xs space-y-2">
               <div className="flex items-center justify-between gap-2">
@@ -373,6 +404,8 @@ export function App() {
               })}
             </div>
           </div>
+            </>
+          )}
 
           {/* Disclaimer Banner */}
           <div className="rounded-2xl bg-[#F3ECE4] border border-[#E5DBD0] p-3 flex items-start gap-2 text-[11px] text-[#6B5B51] leading-relaxed">

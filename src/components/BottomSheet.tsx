@@ -29,19 +29,21 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   onClose,
   onOpenImageModal,
 }) => {
-  const [localTab, setLocalTab] = useState<AppMode>(mode);
+  const [localTab, setLocalTab] = useState<'health' | 'physiognomy'>(
+    mode === 'physiognomy' ? 'physiognomy' : 'health',
+  );
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Sync localTab when parent mode changes
   React.useEffect(() => {
-    setLocalTab(mode);
+    setLocalTab(mode === 'physiognomy' ? 'physiognomy' : 'health');
   }, [mode, region?.id]);
 
   if (!region) return null;
 
   const hasHealth = Boolean(region.healthSymptoms && region.healthSymptoms.length > 0);
   const hasPhysiognomy = Boolean(region.physiognomyTraits && region.physiognomyTraits.length > 0);
-  const activeTab: AppMode =
+  const activeTab: 'health' | 'physiognomy' =
     localTab === 'physiognomy' && !hasPhysiognomy
       ? 'health'
       : localTab === 'health' && !hasHealth
