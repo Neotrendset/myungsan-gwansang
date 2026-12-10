@@ -9,6 +9,8 @@ import {
   Calendar,
   Minus,
   Plus,
+  BookMarked,
+  Layers,
 } from 'lucide-react';
 import { AppMode, FaceRegion, SubViewType } from './types/face';
 import {
@@ -25,6 +27,7 @@ import { InteractiveFaceMap } from './components/InteractiveFaceMap';
 import { BottomSheet } from './components/BottomSheet';
 import { SearchModal } from './components/SearchModal';
 import { ChecklistModal } from './components/ChecklistModal';
+import { PhysiognomyGuideModal } from './components/PhysiognomyGuideModal';
 
 const SUB_VIEWS: { id: SubViewType; label: string }[] = [
   { id: 'face', label: '정면 얼굴' },
@@ -42,9 +45,11 @@ export function App() {
   const [selectedRegion, setSelectedRegion] = useState<FaceRegion | null>(null);
   const [highlightedRegionId, setHighlightedRegionId] = useState<string | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [showThreeJung, setShowThreeJung] = useState(false);
   const [yunyeondoAge, setYunyeondoAge] = useState<number>(35);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [imageModal, setImageModal] = useState<{ src: string; title: string } | null>(null);
 
   const [checkedIds, setCheckedIds] = useState<string[]>(() => {
@@ -146,6 +151,15 @@ export function App() {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
+                onClick={() => setIsGuideOpen(true)}
+                className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-[#E5DBD0] text-xs font-semibold text-[#9A6B2F] hover:border-[#9A6B2F]/50"
+                aria-label="관상 도감"
+              >
+                <BookMarked className="w-4 h-4" />
+                <span className="hidden sm:inline">도감</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsChecklistOpen(true)}
                 className="relative flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-[#E5DBD0] text-xs font-semibold text-[#4A3E37] hover:border-[#9E3B57]/50"
                 aria-label="내 체크 리포트"
@@ -234,7 +248,19 @@ export function App() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-[#9A6B2F]" />
-                  <span className="text-xs font-bold text-[#261F1B]">유년도(1~75세) 나이별 운세</span>
+                  <span className="text-xs font-bold text-[#261F1B]">유년도(1~75세)</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowThreeJung((v) => !v)}
+                    className={`ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors ${
+                      showThreeJung
+                        ? 'bg-[#14233C] text-white border-[#14233C]'
+                        : 'bg-[#F5EFE8] text-[#5C4E45] border-[#E5DBD0]'
+                    }`}
+                  >
+                    <Layers className="w-3 h-3" />
+                    <span>3정 선</span>
+                  </button>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
@@ -295,6 +321,7 @@ export function App() {
             regions={currentRegions}
             selectedRegionId={activeMapRegionId}
             isZoomed={isZoomed}
+            showThreeJung={showThreeJung}
             onToggleZoom={() => setIsZoomed((z) => !z)}
             onSelectRegion={(region) => {
               setSelectedRegion(region);
@@ -395,6 +422,12 @@ export function App() {
         onRemoveItem={handleToggleCheck}
         onClearAll={() => setCheckedIds([])}
         onClose={() => setIsChecklistOpen(false)}
+      />
+
+      {/* Physiognomy Guide Modal */}
+      <PhysiognomyGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
       />
 
       {/* Original Infographic Lightbox */}

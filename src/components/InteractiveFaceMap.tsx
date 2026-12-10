@@ -9,6 +9,7 @@ interface InteractiveFaceMapProps {
   regions: FaceRegion[];
   selectedRegionId: string | null;
   isZoomed: boolean;
+  showThreeJung?: boolean;
   onToggleZoom: () => void;
   onSelectRegion: (region: FaceRegion) => void;
 }
@@ -19,6 +20,7 @@ export const InteractiveFaceMap: React.FC<InteractiveFaceMapProps> = ({
   regions,
   selectedRegionId,
   isZoomed,
+  showThreeJung = false,
   onToggleZoom,
   onSelectRegion,
 }) => {
@@ -77,6 +79,19 @@ export const InteractiveFaceMap: React.FC<InteractiveFaceMapProps> = ({
             className="absolute inset-0 w-full h-full touch-manipulation"
             aria-label={config.title}
           >
+            {/* 3정(三停) Horizontal Guide Lines */}
+            {subView === 'face' && mode === 'physiognomy' && showThreeJung && (
+              <g className="pointer-events-none">
+                <line x1="60" y1="362" x2="660" y2="362" stroke="#9A6B2F" strokeWidth="2.5" strokeDasharray="8 6" />
+                <line x1="60" y1="602" x2="660" y2="602" stroke="#9A6B2F" strokeWidth="2.5" strokeDasharray="8 6" />
+                <rect x="20" y="245" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
+                <text x="84" y="264" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">상정 (15~30세)</text>
+                <rect x="20" y="468" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
+                <text x="84" y="487" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">중정 (31~50세)</text>
+                <rect x="20" y="690" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
+                <text x="84" y="709" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">하정 (51세~)</text>
+              </g>
+            )}
             {regions.map((region) => {
               const isSelected = region.id === selectedRegionId;
               return (
