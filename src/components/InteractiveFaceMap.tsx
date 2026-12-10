@@ -33,8 +33,13 @@ export const InteractiveFaceMap: React.FC<InteractiveFaceMapProps> = ({
   const accentFill = mode === 'health' ? 'rgba(158, 59, 87, 0.22)' : 'rgba(154, 107, 47, 0.22)';
   const idleFill = mode === 'health' ? 'rgba(158, 59, 87, 0.06)' : 'rgba(154, 107, 47, 0.06)';
 
+  const getRegionCoords = (region: FaceRegion) =>
+    subView === 'face' && mode === 'physiognomy' && region.physiognomyCoords
+      ? region.physiognomyCoords
+      : region.coords;
+
   const activeRegion = regions.find((r) => r.id === selectedRegionId);
-  const primaryCoord = activeRegion?.coords[0];
+  const primaryCoord = activeRegion ? getRegionCoords(activeRegion)[0] : undefined;
   const originX = primaryCoord ? (primaryCoord.cx / config.width) * 100 : 50;
   const originY = primaryCoord ? (primaryCoord.cy / config.height) * 100 : 50;
   const shouldZoom = isZoomed && Boolean(primaryCoord);
@@ -86,14 +91,14 @@ export const InteractiveFaceMap: React.FC<InteractiveFaceMapProps> = ({
             {/* 3정(三停) Horizontal Guide Lines */}
             {subView === 'face' && mode === 'physiognomy' && showThreeJung && (
               <g className="pointer-events-none">
-                <line x1="60" y1="362" x2="660" y2="362" stroke="#9A6B2F" strokeWidth="2.5" strokeDasharray="8 6" />
-                <line x1="60" y1="602" x2="660" y2="602" stroke="#9A6B2F" strokeWidth="2.5" strokeDasharray="8 6" />
-                <rect x="20" y="245" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
-                <text x="84" y="264" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">상정 (15~30세)</text>
-                <rect x="20" y="468" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
-                <text x="84" y="487" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">중정 (31~50세)</text>
-                <rect x="20" y="690" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
-                <text x="84" y="709" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">하정 (51세~)</text>
+                <line x1="50" y1="312" x2="670" y2="312" stroke="#9A6B2F" strokeWidth="2.5" strokeDasharray="8 6" />
+                <line x1="50" y1="578" x2="670" y2="578" stroke="#9A6B2F" strokeWidth="2.5" strokeDasharray="8 6" />
+                <rect x="20" y="205" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
+                <text x="84" y="224" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">상정 (15~30세)</text>
+                <rect x="20" y="425" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
+                <text x="84" y="444" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">중정 (31~50세)</text>
+                <rect x="20" y="675" width="128" height="28" rx="14" fill="rgba(20, 35, 60, 0.82)" />
+                <text x="84" y="694" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="700">하정 (51세~)</text>
               </g>
             )}
             {regions.map((region) => {
@@ -113,7 +118,7 @@ export const InteractiveFaceMap: React.FC<InteractiveFaceMapProps> = ({
                     }
                   }}
                 >
-                  {region.coords.map((coord, idx) => (
+                  {getRegionCoords(region).map((coord, idx) => (
                     <React.Fragment key={`${region.id}-${idx}`}>
                       {isSelected && (
                         <ellipse

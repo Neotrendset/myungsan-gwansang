@@ -37,6 +37,7 @@ export interface FaceRegion {
   subName?: string;
   view: SubViewType;
   coords: HotspotCoord[];
+  physiognomyCoords?: HotspotCoord[];
   // Health mode data
   healthOrgans?: string[];
   healthSummary?: string;

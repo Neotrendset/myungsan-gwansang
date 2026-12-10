@@ -8,6 +8,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '방광 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 196, rx: 110, ry: 28 }],
+    physiognomyCoords: [{ cx: 360, cy: 152, rx: 110, ry: 26 }],
     healthOrgans: ['방광'],
     healthSummary: '염분·지방·유제품 과다 섭취 시 방광에 부담이 생겨 뾰루지가 나타날 수 있습니다.',
     healthSymptoms: [
@@ -63,6 +64,10 @@ export const HEALTH_REGIONS: FaceRegion[] = [
       { cx: 138, cy: 325, rx: 28, ry: 34 },
       { cx: 585, cy: 325, rx: 28, ry: 34 },
     ],
+    physiognomyCoords: [
+      { cx: 145, cy: 255, rx: 32, ry: 32 },
+      { cx: 575, cy: 255, rx: 32, ry: 32 },
+    ],
     healthOrgans: ['비장', '췌장'],
     healthSummary: '혈관이 붉어지거나 핏줄, 뾰루지가 보이면 비장과 췌장이 약해진 상태입니다.',
     healthSymptoms: [
@@ -97,6 +102,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '대장 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 294, rx: 145, ry: 22 }],
+    physiognomyCoords: [{ cx: 360, cy: 212, rx: 140, ry: 22 }],
     healthOrgans: ['대장'],
     healthSummary: '이마 중앙이 거칠고 윤기가 없으면 대장 기능 저하를 의심할 수 있습니다.',
     healthSymptoms: [
@@ -137,6 +143,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '소장 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 332, rx: 135, ry: 20 }],
+    physiognomyCoords: [{ cx: 360, cy: 262, rx: 130, ry: 20 }],
     healthOrgans: ['소장'],
     healthSummary: '이마 색이 붉거나 거무스름·녹색으로 변하면 소장 문제나 독소 축적 신호입니다.',
     healthSymptoms: [
@@ -164,6 +171,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '간 · 폐 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 392, rx: 42, ry: 32 }],
+    physiognomyCoords: [{ cx: 360, cy: 318, rx: 38, ry: 26 }],
     healthOrgans: ['간', '담낭', '폐'],
     healthSummary: '눈이 피로하고 미간에 깊은 세로 주름이나 붉어짐이 있으면 간 부담의 신호입니다.',
     healthSymptoms: [
@@ -212,6 +220,10 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     coords: [
       { cx: 245, cy: 494, rx: 48, ry: 24 },
       { cx: 475, cy: 494, rx: 48, ry: 24 },
+    ],
+    physiognomyCoords: [
+      { cx: 225, cy: 432, rx: 46, ry: 20 },
+      { cx: 495, cy: 432, rx: 46, ry: 20 },
     ],
     healthOrgans: ['콩팥(신장)', '방광'],
     healthSummary: '눈 밑이 불룩하거나 검은 기미(다크서클), 귀 주변 색 변화는 콩팥 기능 저하 신호입니다.',
@@ -262,6 +274,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '기관지 · 폐 영역',
     view: 'face',
     coords: [{ cx: 316, cy: 516, rx: 24, ry: 28 }],
+    physiognomyCoords: [{ cx: 278, cy: 525, rx: 26, ry: 28 }],
     healthOrgans: ['기관지', '폐'],
     healthSummary: '콧방울 주변의 점이나 뾰루지 변화는 기관지나 폐 문제와 관련이 있습니다.',
     healthSymptoms: [
@@ -289,6 +302,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '비장 · 췌장 영역',
     view: 'face',
     coords: [{ cx: 404, cy: 516, rx: 24, ry: 28 }],
+    physiognomyCoords: [{ cx: 442, cy: 475, rx: 24, ry: 28 }],
     healthOrgans: ['비장', '췌장'],
     healthSummary: '콧대 양쪽에 검푸른 선이 보이면 비장·췌장 기능 저하로 소화불량이나 설사가 생길 수 있습니다.',
     healthSymptoms: [
@@ -322,6 +336,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '위 · 췌장 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 545, rx: 26, ry: 26 }],
+    physiognomyCoords: [{ cx: 360, cy: 475, rx: 28, ry: 28 }],
     healthOrgans: ['위(위장)', '췌장'],
     healthSummary: '콧날 중심이나 콧등이 흰빛이면 위 기능 저하, 검푸르면 췌장 저하·당뇨 징후를 의심합니다.',
     healthSymptoms: [
@@ -371,6 +386,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '심장 · 순환기 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 590, rx: 32, ry: 24 }],
+    physiognomyCoords: [{ cx: 360, cy: 552, rx: 34, ry: 24 }],
     healthOrgans: ['심장', '순환기', '콩팥·방광'],
     healthSummary: '코끝 모공이 넓고 검은 색이 두드러지거나 빨갛고 부어 있으면 심장·순환기 신호입니다.',
     healthSymptoms: [
@@ -427,6 +443,10 @@ export const HEALTH_REGIONS: FaceRegion[] = [
       { cx: 215, cy: 562, rx: 52, ry: 42 },
       { cx: 505, cy: 562, rx: 52, ry: 42 },
     ],
+    physiognomyCoords: [
+      { cx: 185, cy: 505, rx: 50, ry: 38 },
+      { cx: 535, cy: 505, rx: 50, ry: 38 },
+    ],
     healthOrgans: ['폐'],
     healthSummary: '볼에 붉은 반점, 주름, 하얀 각질, 기미나 거무스름한 빛이 나타나면 폐 기능 저하 신호입니다.',
     healthSymptoms: [
@@ -468,6 +488,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '위(위장) · 소화관 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 646, rx: 55, ry: 15 }],
+    physiognomyCoords: [{ cx: 360, cy: 636, rx: 55, ry: 14 }],
     healthOrgans: ['위(위장)', '십이지장'],
     healthSummary: '윗입술이 마르거나 얇고 거칠어지면 위에 열이 있거나 소화 기능이 떨어진 상태입니다.',
     healthSymptoms: [
@@ -533,6 +554,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '대장 · 소화관 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 682, rx: 55, ry: 20 }],
+    physiognomyCoords: [{ cx: 360, cy: 668, rx: 55, ry: 16 }],
     healthOrgans: ['대장', '소화관'],
     healthSummary: '아랫입술이 두꺼워지거나 얇아지고 세로 주름이 많으면 대장·장 기능 이상 신호입니다.',
     healthSymptoms: [
@@ -587,6 +609,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '생식기 · 방광 영역',
     view: 'face',
     coords: [{ cx: 365, cy: 774, rx: 95, ry: 40 }],
+    physiognomyCoords: [{ cx: 360, cy: 770, rx: 90, ry: 38 }],
     healthOrgans: ['생식기', '방광'],
     healthSummary: '턱이나 입 주변의 뾰루지, 거무스름함, 붉어짐은 생식기·호르몬 불균형이나 방광 신호입니다.',
     healthSymptoms: [
@@ -630,6 +653,10 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     coords: [
       { cx: 245, cy: 362, rx: 52, ry: 16 },
       { cx: 475, cy: 362, rx: 52, ry: 16 },
+    ],
+    physiognomyCoords: [
+      { cx: 215, cy: 315, rx: 55, ry: 16 },
+      { cx: 505, cy: 315, rx: 55, ry: 16 },
     ],
     healthOrgans: ['치아', '생명력'],
     healthSummary: '눈썹은 1~7번 구역 중 5~7번 영역에서 치아 문제와 생명력·신체 변화를 살핍니다.',
@@ -677,6 +704,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '질액궁 · 건강/체력',
     view: 'face',
     coords: [{ cx: 365, cy: 446, rx: 28, ry: 22 }],
+    physiognomyCoords: [{ cx: 360, cy: 382, rx: 28, ry: 20 }],
     healthOrgans: ['전신 건강', '면역력', '심장'],
     healthSummary: '명궁(미간) 바로 아래 코가 시작되는 부위로, 타고난 기초 체력과 질병 저항력을 살핍니다.',
     healthSymptoms: [
@@ -716,6 +744,10 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     coords: [
       { cx: 245, cy: 438, rx: 46, ry: 22 },
       { cx: 475, cy: 438, rx: 46, ry: 22 },
+    ],
+    physiognomyCoords: [
+      { cx: 225, cy: 385, rx: 46, ry: 20 },
+      { cx: 495, cy: 385, rx: 46, ry: 20 },
     ],
     healthOrgans: ['간(肝)', '담낭', '전신 순환'],
     healthSummary: '눈 테두리 붉어짐, 흰자위 황달, 눈두덩 부스럼, 잦은 눈물과 눈곱으로 간장 및 대사 상태를 살핍니다.',
@@ -757,6 +789,10 @@ export const HEALTH_REGIONS: FaceRegion[] = [
       { cx: 174, cy: 438, rx: 24, ry: 20 },
       { cx: 546, cy: 438, rx: 24, ry: 20 },
     ],
+    physiognomyCoords: [
+      { cx: 148, cy: 388, rx: 24, ry: 20 },
+      { cx: 572, cy: 388, rx: 24, ry: 20 },
+    ],
     healthOrgans: ['목', '기관', '식도', '갑상선'],
     healthSummary: '눈의 바깥쪽(눈꼬리 방향)은 목, 기관지, 식도, 갑상선 등의 상태를 반영합니다.',
     healthSymptoms: [
@@ -788,6 +824,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '수명 · 자손 · 인중(51)',
     view: 'face',
     coords: [{ cx: 365, cy: 618, rx: 28, ry: 15 }],
+    physiognomyCoords: [{ cx: 360, cy: 602, rx: 28, ry: 15 }],
     healthOrgans: ['생식기', '소화기', '전신 기력'],
     healthSummary: '코끝 아래에서 윗입술까지 패인 부위로, 호흡·소화·생식 기능과 수명의 기운을 살핍니다.',
     healthSymptoms: [
@@ -819,6 +856,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     subName: '수분 대사 · 승장(61)',
     view: 'face',
     coords: [{ cx: 365, cy: 714, rx: 36, ry: 16 }],
+    physiognomyCoords: [{ cx: 360, cy: 706, rx: 36, ry: 15 }],
     healthOrgans: ['방광', '생식기', '위장'],
     healthSummary: '아랫입술 바로 아래 오목한 부위로, 수분 대사와 위장·하복부 순환 상태를 반영합니다.',
     healthSymptoms: [
@@ -847,6 +885,10 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     coords: [
       { cx: 118, cy: 472, rx: 22, ry: 46 },
       { cx: 602, cy: 472, rx: 22, ry: 46 },
+    ],
+    physiognomyCoords: [
+      { cx: 68, cy: 435, rx: 24, ry: 48 },
+      { cx: 652, cy: 435, rx: 24, ry: 48 },
     ],
     healthOrgans: ['순환기', '신장계', '소화기·호흡기'],
     healthSummary: '귀의 이륜·대이륜·외이도 색 변화로 순환기, 신장계, 소화·호흡기 상태를 살핍니다.',
