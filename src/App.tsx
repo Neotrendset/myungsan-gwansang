@@ -1,0 +1,307 @@
+import { useState, useEffect, useMemo } from 'react';
+import {
+  HeartPulse,
+  Sparkles,
+  Search,
+  ClipboardCheck,
+  X,
+  Info,
+} from 'lucide-react';
+import { AppMode, FaceRegion, SubViewType } from './types/face';
+import {
+  HEALTH_REGIONS,
+  EYE_SUB_REGIONS,
+  TONGUE_SUB_REGIONS,
+  EAR_SUB_REGIONS,
+  ALL_REGIONS,
+  VIEW_CONFIG,
+} from './data/faceData';
+import { InteractiveFaceMap } from './components/InteractiveFaceMap';
+import { BottomSheet } from './components/BottomSheet';
+import { SearchModal } from './components/SearchModal';
+import { ChecklistModal } from './components/ChecklistModal';
+
+const SUB_VIEWS: { id: SubViewType; label: string }[] = [
+  { id: 'face', label: '정면 얼굴' },
+  { id: 'eye', label: '눈 정밀' },
+  { id: 'tongue', label: '혀 구역' },
+  { id: 'ear', label: '귀 관찰' },
+];
+
+const STORAGE_KEY = 'face-diagnosis-checked-v1';
+
+export function App() {
+  const [mode, setMode] = useState<AppMode>('health');
+  const [subView, setSubView] = useState<SubViewType>('face');
+  const [selectedRegion, setSelectedRegion] = useState<FaceRegion | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isChecklistOpen, setIsChecklistOpen] = useState(false);
+  const [imageModal, setImageModal] = useState<{ src: string; title: string } | null>(null);
+
+  const [checkedIds, setCheckedIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [checkedIds]);
+
+  const currentRegions = useMemo(() => {
+    switch (subView) {
+      case 'eye':
+        return EYE_SUB_REGIONS;
+      case 'tongue':
+        return TONGUE_SUB_REGIONS;
+      case 'ear':
+        return EAR_SUB_REGIONS;
+      case 'face':
+      default:
+        return HEALTH_REGIONS;
+    }
+  }, [subView]);
+
+  const handleToggleCheck = (itemKey: string) => {
+    setCheckedIds((prev) =>
+      prev.includes(itemKey) ? prev.filter((k) => k !== itemKey) : [...prev, itemKey],
+    );
+  };
+
+  const handleSelectFromSearch = (region: FaceRegion) => {
+    setSubView(region.view);
+    setSelectedRegion(region);
+  };
+
+  const viewInfo = VIEW_CONFIG[subView];
+
+  return (
+    <div className="min-h-dvh bg-[#FBF8F4] text-[#261F1B] flex flex-col items-center">
+      <div className="w-full max-w-[480px] min-h-dvh flex flex-col relative pb-24">
+        {/* Sticky Top Header */}
+        <header className="sticky top-0 z-30 bg-[#FBF8F4]/95 backdrop-blur-md border-b border-[#EDE4DA] px-4 pt-3 pb-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <img
+                  src="/images/logo.png"
+                  alt="명산 관상컨설팅 로고"
+                  className="h-7 w-auto object-contain mix-blend-multiply shrink-0"
+                />
+                <h1 className="text-sm font-extrabold tracking-tight text-[#14233C] truncate">
+                  명산 관상컨설팅
+                </h1>
+              </div>
+              <p className="text-[11px] text-[#7A6A60] mt-0.5 truncate">{viewInfo.subtitle}</p>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsChecklistOpen(true)}
+                className="relative flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-[#E5DBD0] text-xs font-semibold text-[#4A3E37] hover:border-[#9E3B57]/50"
+                aria-label="내 체크 리포트"
+              >
+                <ClipboardCheck className="w-4 h-4 text-[#9E3B57]" />
+                {checkedIds.length > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-[#9E3B57] text-white text-[10px] font-bold">
+                    {checkedIds.length}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(true)}
+                className="p-2 rounded-xl bg-white border border-[#E5DBD0] text-[#4A3E37] hover:border-[#9E3B57]/50"
+                aria-label="증상 및 부위 검색"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Mode Toggle */}
+          <div className="grid grid-cols-2 gap-1.5 mt-2.5 p-1 bg-[#EFE7DD] rounded-2xl">
+            <button
+              type="button"
+              onClick={() => setMode('health')}
+              className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                mode === 'health'
+                  ? 'bg-white text-[#9E3B57] shadow-sm'
+                  : 'text-[#7A6A60]'
+              }`}
+            >
+              <HeartPulse className="w-4 h-4" />
+              <span>건강 · 내장기관</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('physiognomy')}
+              className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                mode === 'physiognomy'
+                  ? 'bg-white text-[#9A6B2F] shadow-sm'
+                  : 'text-[#7A6A60]'
+              }`}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>관상 · 운세</span>
+            </button>
+          </div>
+
+          {/* Sub-view Navigation Pills */}
+          <div className="flex gap-1.5 mt-2.5 overflow-x-auto no-scrollbar">
+            {SUB_VIEWS.map((tab) => {
+              const active = subView === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setSubView(tab.id);
+                    setSelectedRegion(null);
+                  }}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-[#261F1B] text-white shadow-xs'
+                      : 'bg-white text-[#6B5B51] border border-[#E5DBD0]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        {/* Main Interactive Canvas */}
+        <main className="flex-1 px-4 pt-3.5 space-y-3.5">
+          <InteractiveFaceMap
+            subView={subView}
+            mode={mode}
+            regions={currentRegions}
+            selectedRegionId={selectedRegion?.id ?? null}
+            onSelectRegion={(region) => setSelectedRegion(region)}
+          />
+
+          {/* Quick-tap Region Chips for 1-handed mobile use */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5 px-1">
+              <span className="text-xs font-bold text-[#5C4E45]">
+                부위 바로 선택 ({currentRegions.length})
+              </span>
+              <span className="text-[11px] text-[#8A7A70]">
+                사진 위를 직접 터치해도 열립니다
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {currentRegions.map((region) => {
+                const isSelected = selectedRegion?.id === region.id;
+                return (
+                  <button
+                    key={region.id}
+                    type="button"
+                    onClick={() => setSelectedRegion(region)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                      isSelected
+                        ? mode === 'health'
+                          ? 'bg-[#9E3B57] text-white border-[#9E3B57]'
+                          : 'bg-[#9A6B2F] text-white border-[#9A6B2F]'
+                        : 'bg-white text-[#4A3E37] border-[#E5DBD0] hover:border-[#9E3B57]/40'
+                    }`}
+                  >
+                    {region.numberBadge && (
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+                          isSelected ? 'bg-white/20 text-white' : 'bg-[#F5EFE8] text-[#7A6A60]'
+                        }`}
+                      >
+                        {region.numberBadge}
+                      </span>
+                    )}
+                    <span>{region.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Disclaimer Banner */}
+          <div className="rounded-2xl bg-[#F3ECE4] border border-[#E5DBD0] p-3 flex items-start gap-2 text-[11px] text-[#6B5B51] leading-relaxed">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#8A7A70]" />
+            <span>
+              위 내용은 전통적인 건강 관찰법과 관상학을 바탕으로 한 참고 정보입니다. 정확한 진단과 치료는 전문 의료기관을 통해 받으시기 바랍니다.
+            </span>
+          </div>
+        </main>
+      </div>
+
+      {/* Bottom Sheet */}
+      <BottomSheet
+        region={selectedRegion}
+        mode={mode}
+        checkedIds={checkedIds}
+        onToggleCheck={handleToggleCheck}
+        onClose={() => setSelectedRegion(null)}
+        onOpenImageModal={(src, title) => setImageModal({ src, title })}
+      />
+
+      {/* Search Modal */}
+      <SearchModal
+        isOpen={isSearchOpen}
+        regions={ALL_REGIONS}
+        onClose={() => setIsSearchOpen(false)}
+        onSelectRegion={handleSelectFromSearch}
+      />
+
+      {/* Checklist Modal */}
+      <ChecklistModal
+        isOpen={isChecklistOpen}
+        checkedIds={checkedIds}
+        onRemoveItem={handleToggleCheck}
+        onClearAll={() => setCheckedIds([])}
+        onClose={() => setIsChecklistOpen(false)}
+      />
+
+      {/* Original Infographic Lightbox */}
+      {imageModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setImageModal(null)}
+        >
+          <div
+            className="relative w-full max-w-[520px] max-h-[90vh] bg-white rounded-3xl overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-[#EDE4DA] flex items-center justify-between">
+              <span className="text-sm font-bold text-[#261F1B]">{imageModal.title}</span>
+              <button
+                type="button"
+                onClick={() => setImageModal(null)}
+                className="p-1.5 rounded-full text-[#7A6A60] hover:bg-[#F5EFE8]"
+                aria-label="이미지 닫기"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-2 bg-[#FBF8F4]">
+              <img
+                src={imageModal.src}
+                alt={imageModal.title}
+                className="w-full h-auto rounded-xl"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
