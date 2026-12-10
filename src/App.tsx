@@ -239,6 +239,16 @@ export function App() {
               위 내용은 전통적인 건강 관찰법과 관상학을 바탕으로 한 참고 정보입니다. 정확한 진단과 치료는 전문 의료기관을 통해 받으시기 바랍니다.
             </span>
           </div>
+
+          {/* Copyright Footer */}
+          <footer className="pt-2 pb-4 text-center text-[11px] text-[#8A7A70] space-y-0.5">
+            <p className="font-semibold text-[#6B5B51]">
+              © 2026 명산 관상컨설팅. All rights reserved.
+            </p>
+            <p>
+              본 서비스의 모든 콘텐츠·이미지·디자인의 무단 배포, 복제, 개조를 금합니다.
+            </p>
+          </footer>
         </main>
       </div>
 
