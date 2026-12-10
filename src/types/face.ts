@@ -1,5 +1,13 @@
 export type AppMode = 'health' | 'physiognomy';
-export type SubViewType = 'face' | 'eye' | 'tongue' | 'ear';
+export type SubViewType = 'face' | 'eye' | 'tongue' | 'ear' | 'nail';
+
+export interface AgeMapping {
+  minAge: number;
+  maxAge: number;
+  regionId: string;
+  label: string;
+  description: string;
+}
 
 export interface HotspotCoord {
   cx: number;

@@ -1,4 +1,4 @@
-import { FaceRegion } from '../types/face';
+import { AgeMapping, FaceRegion } from '../types/face';
 
 export const HEALTH_REGIONS: FaceRegion[] = [
   {
@@ -1224,11 +1224,166 @@ export const EAR_SUB_REGIONS: FaceRegion[] = [
   },
 ];
 
+export const NAIL_SUB_REGIONS: FaceRegion[] = [
+  {
+    id: 'nail_inward',
+    numberBadge: '1',
+    name: '손톱이 안쪽으로 구부러짐',
+    subName: '지방 · 갑상선',
+    view: 'nail',
+    coords: [{ cx: 340, cy: 125, rx: 110, ry: 95 }],
+    healthOrgans: ['갑상선', '관절'],
+    healthSummary: '손톱이 안쪽으로 구부러져 있으면 체내 지방이 많아 류머티즘이나 갑상선 기능 저하 우려가 있습니다.',
+    healthSymptoms: [
+      {
+        condition: '손톱이 안쪽으로 구부러져 있다',
+        meaning: '체내에 지방이 많아 류머티즘에 걸리거나 갑상선 기능이 저하될 우려가 있습니다.',
+        advice: '포화지방 섭취를 줄이고 가벼운 유산소 운동으로 순환을 개선하세요.',
+        source: '귀와 손톱.png',
+      },
+    ],
+    referenceImage: '/images/ear-nail.png',
+  },
+  {
+    id: 'nail_vertical_lines',
+    numberBadge: '2',
+    name: '손톱에 나타나는 세로 선',
+    subName: '간 · 노화 · 신경',
+    view: 'nail',
+    coords: [{ cx: 165, cy: 525, rx: 110, ry: 110 }],
+    healthOrgans: ['간', '신경계'],
+    healthSummary: '손톱에 세로 선이 뚜렷하면 간 상태가 나쁘거나 노화·신경 피로가 진행 중일 수 있습니다.',
+    healthSymptoms: [
+      {
+        condition: '손톱에 나타나는 세로 선',
+        meaning: '간의 상태가 나쁜 경우이거나 노화가 진행될 때 나타납니다. (관상학에서는 신경이 약한 징후로도 봅니다)',
+        source: '귀와 손톱.png / 관상다이제스트.pdf (손톱)',
+      },
+    ],
+    referenceImage: '/images/ear-nail.png',
+  },
+  {
+    id: 'nail_long',
+    numberBadge: '3',
+    name: '손톱이 길어진다',
+    subName: '순환기 · 비뇨기',
+    view: 'nail',
+    coords: [{ cx: 490, cy: 525, rx: 110, ry: 110 }],
+    healthOrgans: ['심장', '콩팥', '비뇨·생식기', '신경계'],
+    healthSummary: '손톱이 유난히 길어지면 심장·콩팥 등 순환기나 비뇨기·생식기·신경계 질환 진행 가능성을 살핍니다.',
+    healthSymptoms: [
+      {
+        condition: '손톱이 길어진다',
+        meaning: '심장, 콩팥 같은 순환기 혹은 비뇨기, 생식기, 신경계 등에 질병이 진행 중일 가능성이 있습니다.',
+        source: '귀와 손톱.png',
+      },
+    ],
+    referenceImage: '/images/ear-nail.png',
+  },
+  {
+    id: 'nail_white_spots',
+    numberBadge: '4',
+    name: '하얀 반점이 생긴다',
+    subName: '당분 과잉',
+    view: 'nail',
+    coords: [{ cx: 815, cy: 525, rx: 110, ry: 110 }],
+    healthOrgans: ['대사', '췌장'],
+    healthSummary: '설탕이나 과일 등 단 음식을 과잉 섭취했을 때 손톱에 하얀 반점이 나타날 수 있습니다.',
+    healthSymptoms: [
+      {
+        condition: '손톱에 하얀 반점이 생긴다',
+        meaning: '설탕이나 과일 등 단 음식을 과잉 섭취한 경우 나타납니다.',
+        advice: '정제당과 과당 섭취를 줄이고 균형 잡힌 식사를 유지하세요.',
+        source: '귀와 손톱.png',
+      },
+    ],
+    referenceImage: '/images/ear-nail.png',
+  },
+  {
+    id: 'nail_lunula_line',
+    numberBadge: '5',
+    name: '반달에 생긴 하얀 선',
+    subName: '콩팥 · 저단백',
+    view: 'nail',
+    coords: [{ cx: 165, cy: 860, rx: 110, ry: 105 }],
+    healthOrgans: ['콩팥(신장)', '단백질 대사'],
+    healthSummary: '손톱 반달 부위에 하얀 선이 생기면 콩팥 기능 저하와 저단백 증상 가능성이 높습니다.',
+    healthSymptoms: [
+      {
+        condition: '반달에 생긴 하얀 선',
+        meaning: '콩팥 기능이 저하되고 저단백 증상이 나타날 가능성이 높은 상태입니다.',
+        source: '귀와 손톱.png',
+      },
+    ],
+    referenceImage: '/images/ear-nail.png',
+  },
+  {
+    id: 'nail_curved_down',
+    numberBadge: '6',
+    name: '손톱이 아래로 휘어 있다',
+    subName: '지방 · 류머티즘',
+    view: 'nail',
+    coords: [{ cx: 490, cy: 860, rx: 110, ry: 105 }],
+    healthOrgans: ['갑상선', '관절'],
+    healthSummary: '체내 지방 축적으로 류머티즘이나 갑상선 기능 저하 우려가 있을 때 아래로 휠 수 있습니다.',
+    healthSymptoms: [
+      {
+        condition: '손톱이 아래로 휘어 있다',
+        meaning: '체내에 지방이 많아 류머티즘에 걸리거나 갑상선 기능이 저하될 우려가 있습니다.',
+        source: '귀와 손톱.png',
+      },
+    ],
+    referenceImage: '/images/ear-nail.png',
+  },
+  {
+    id: 'nail_split',
+    numberBadge: '7',
+    name: '손톱이 갈라진다',
+    subName: '영양 · 빈혈 · 갑상선',
+    view: 'nail',
+    coords: [{ cx: 815, cy: 860, rx: 110, ry: 105 }],
+    healthOrgans: ['혈액(빈혈)', '갑상선'],
+    healthSummary: '손톱이 쉽게 갈라지면 영양 부족, 빈혈, 갑상선 기능 이상 등이 원인일 수 있습니다.',
+    healthSymptoms: [
+      {
+        condition: '손톱이 갈라진다',
+        meaning: '영양 부족, 빈혈, 갑상선 기능 이상 등이 원인일 수 있습니다.',
+        advice: '단백질·철분·비타민 섭취를 늘리고 손톱 보습에 신경 쓰세요.',
+        source: '귀와 손톱.png',
+      },
+    ],
+    referenceImage: '/images/ear-nail.png',
+  },
+];
+
+export const YUNYEONDO_AGES: AgeMapping[] = [
+  { minAge: 1, maxAge: 14, regionId: 'ear_face', label: '귀 (1~14세 · 천륜/인륜/지륜)', description: '유년운과 부모 덕, 타고난 지혜와 총명함을 봅니다.' },
+  { minAge: 15, maxAge: 22, regionId: 'forehead_top_bladder', label: '상부 이마 (15~22세 · 화성~사공)', description: '초년운의 시작, 조상 덕과 학업·진로의 기틀을 봅니다.' },
+  { minAge: 23, maxAge: 24, regionId: 'temple_spleen', label: '변성 (23~24세 · 천이궁)', description: '사회 진출과 이동·변화, 외부 활동운을 살핍니다.' },
+  { minAge: 25, maxAge: 27, regionId: 'forehead_lower_small_intestine', label: '중정·구릉 (25~27세)', description: '20대 중후반의 분석력·추진력과 자리 잡는 운을 봅니다.' },
+  { minAge: 28, maxAge: 28, regionId: 'glabella_liver', label: '인당 · 명궁 (28세)', description: '인생의 중심축이 열리는 해로, 포부와 소망 성취를 봅니다.' },
+  { minAge: 29, maxAge: 30, regionId: 'temple_spleen', label: '산림 (29~30세)', description: '부모·귀인의 도움과 30대로 넘어가는 전환기 운을 봅니다.' },
+  { minAge: 31, maxAge: 34, regionId: 'eyebrow_face', label: '눈썹 (31~34세 · 능운~채하)', description: '형제·동료와의 인연과 지능·의지력이 발휘되는 시기입니다.' },
+  { minAge: 35, maxAge: 36, regionId: 'under_eye_kidney', label: '태양·태음 (35~36세 · 자녀궁)', description: '눈 아래 와잠 부위로 자녀운과 기력을 살핍니다.' },
+  { minAge: 37, maxAge: 38, regionId: 'eye_face', label: '중양·중음 (37~38세 · 전택궁)', description: '눈빛과 판단력, 부동산·가정 기반을 보는 시기입니다.' },
+  { minAge: 39, maxAge: 40, regionId: 'eye_corner_face', label: '소양·소음 (39~40세 · 부부궁)', description: '눈꼬리 부위로 배우자운과 부부 관계를 살핍니다.' },
+  { minAge: 41, maxAge: 43, regionId: 'sangeun_face', label: '산근·정사·광전 (41~43세 · 질액궁)', description: '중년 진입의 관문으로 평생의 건강과 기초 체력을 봅니다.' },
+  { minAge: 44, maxAge: 45, regionId: 'nose_center_stomach', label: '연상·수상 (44~45세 · 재백궁)', description: '중년 사업운과 재물의 흐름, 사회적 안정을 봅니다.' },
+  { minAge: 46, maxAge: 47, regionId: 'cheek_lung', label: '관골 (46~47세 · 동악/서악)', description: '광대뼈 부위로 권력·인기·실행력과 주변의 도움을 봅니다.' },
+  { minAge: 48, maxAge: 50, regionId: 'nose_tip_heart', label: '준두·난대·정위 (48~50세)', description: '코끝과 양 콧방울로 재물을 모으고 지키는 힘을 봅니다.' },
+  { minAge: 51, maxAge: 55, regionId: 'philtrum_face', label: '인중·선고·식창 (51~55세)', description: '만년운의 문턱으로 수명과 자손·식복을 살핍니다.' },
+  { minAge: 56, maxAge: 59, regionId: 'nostril_side_bronchus', label: '법령·호이 (56~59세)', description: '직업의 지속성과 아랫사람 통솔력을 봅니다.' },
+  { minAge: 60, maxAge: 60, regionId: 'lower_lip_large_intestine', label: '수성 · 입 (60세 · 출납관)', description: '식복과 가정의 원만함, 말년의 생활력을 봅니다.' },
+  { minAge: 61, maxAge: 61, regionId: 'seungjang_face', label: '승장 (61세)', description: '노년운으로 들어서는 관문으로 복록이 모이는 자리입니다.' },
+  { minAge: 62, maxAge: 75, regionId: 'chin_reproductive', label: '지고·송당·지각·노복 (62~75세)', description: '턱과 하관 전체로 말년·노년의 안정과 부하 덕을 봅니다.' },
+];
+
 export const ALL_REGIONS: FaceRegion[] = [
   ...HEALTH_REGIONS,
   ...EYE_SUB_REGIONS,
   ...TONGUE_SUB_REGIONS,
   ...EAR_SUB_REGIONS,
+  ...NAIL_SUB_REGIONS,
 ];
 
 export const VIEW_CONFIG = {
@@ -1259,5 +1414,12 @@ export const VIEW_CONFIG = {
     image: '/images/ear-map.png',
     width: 570,
     height: 400,
+  },
+  nail: {
+    title: '손톱 건강 관찰',
+    subtitle: '손톱의 형태·선·반점으로 전신 건강 신호를 살펴보세요',
+    image: '/images/nail-map.png',
+    width: 980,
+    height: 970,
   },
 } as const;

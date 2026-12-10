@@ -6,6 +6,9 @@ import {
   ClipboardCheck,
   X,
   Info,
+  Calendar,
+  Minus,
+  Plus,
 } from 'lucide-react';
 import { AppMode, FaceRegion, SubViewType } from './types/face';
 import {
@@ -13,6 +16,8 @@ import {
   EYE_SUB_REGIONS,
   TONGUE_SUB_REGIONS,
   EAR_SUB_REGIONS,
+  NAIL_SUB_REGIONS,
+  YUNYEONDO_AGES,
   ALL_REGIONS,
   VIEW_CONFIG,
 } from './data/faceData';
@@ -26,6 +31,7 @@ const SUB_VIEWS: { id: SubViewType; label: string }[] = [
   { id: 'eye', label: '눈 정밀' },
   { id: 'tongue', label: '혀 구역' },
   { id: 'ear', label: '귀 관찰' },
+  { id: 'nail', label: '손톱 관찰' },
 ];
 
 const STORAGE_KEY = 'face-diagnosis-checked-v1';
@@ -34,6 +40,9 @@ export function App() {
   const [mode, setMode] = useState<AppMode>('health');
   const [subView, setSubView] = useState<SubViewType>('face');
   const [selectedRegion, setSelectedRegion] = useState<FaceRegion | null>(null);
+  const [highlightedRegionId, setHighlightedRegionId] = useState<string | null>(null);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [yunyeondoAge, setYunyeondoAge] = useState<number>(35);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [imageModal, setImageModal] = useState<{ src: string; title: string } | null>(null);
@@ -63,11 +72,40 @@ export function App() {
         return TONGUE_SUB_REGIONS;
       case 'ear':
         return EAR_SUB_REGIONS;
+      case 'nail':
+        return NAIL_SUB_REGIONS;
       case 'face':
       default:
         return HEALTH_REGIONS;
     }
   }, [subView]);
+
+  const currentAgeMapping = useMemo(() => {
+    return (
+      YUNYEONDO_AGES.find(
+        (m) => yunyeondoAge >= m.minAge && yunyeondoAge <= m.maxAge,
+      ) ?? YUNYEONDO_AGES[0]
+    );
+  }, [yunyeondoAge]);
+
+  const handleAgeChange = (nextAge: number) => {
+    const clamped = Math.max(1, Math.min(75, nextAge));
+    setYunyeondoAge(clamped);
+    const mapping = YUNYEONDO_AGES.find(
+      (m) => clamped >= m.minAge && clamped <= m.maxAge,
+    );
+    if (mapping) {
+      setHighlightedRegionId(mapping.regionId);
+    }
+  };
+
+  const handleOpenAgeRegion = () => {
+    const target = HEALTH_REGIONS.find((r) => r.id === currentAgeMapping.regionId);
+    if (target) {
+      setSelectedRegion(target);
+      setHighlightedRegionId(target.id);
+    }
+  };
 
   const handleToggleCheck = (itemKey: string) => {
     setCheckedIds((prev) =>
@@ -78,9 +116,12 @@ export function App() {
   const handleSelectFromSearch = (region: FaceRegion) => {
     setSubView(region.view);
     setSelectedRegion(region);
+    setHighlightedRegionId(region.id);
+    setIsZoomed(false);
   };
 
   const viewInfo = VIEW_CONFIG[subView];
+  const activeMapRegionId = selectedRegion?.id ?? highlightedRegionId;
 
   return (
     <div className="min-h-dvh bg-[#FBF8F4] text-[#261F1B] flex flex-col items-center">
@@ -131,7 +172,10 @@ export function App() {
           <div className="grid grid-cols-2 gap-1.5 mt-2.5 p-1 bg-[#EFE7DD] rounded-2xl">
             <button
               type="button"
-              onClick={() => setMode('health')}
+              onClick={() => {
+                setMode('health');
+                setHighlightedRegionId(null);
+              }}
               className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
                 mode === 'health'
                   ? 'bg-white text-[#9E3B57] shadow-sm'
@@ -166,6 +210,8 @@ export function App() {
                   onClick={() => {
                     setSubView(tab.id);
                     setSelectedRegion(null);
+                    setHighlightedRegionId(null);
+                    setIsZoomed(false);
                   }}
                   className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                     active
@@ -182,12 +228,78 @@ export function App() {
 
         {/* Main Interactive Canvas */}
         <main className="flex-1 px-4 pt-3.5 space-y-3.5">
+          {/* 유년도 Age Slider (Physiognomy + Front Face) */}
+          {mode === 'physiognomy' && subView === 'face' && (
+            <div className="rounded-2xl bg-white border border-[#E5DBD0] p-3 shadow-xs space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-[#9A6B2F]" />
+                  <span className="text-xs font-bold text-[#261F1B]">유년도(1~75세) 나이별 운세</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleAgeChange(yunyeondoAge - 1)}
+                    className="w-6 h-6 rounded-full bg-[#F5EFE8] flex items-center justify-center text-[#5C4E45]"
+                    aria-label="나이 줄이기"
+                  >
+                    <Minus className="w-3 h-3" />
+                  </button>
+                  <span className="min-w-11 text-center text-xs font-extrabold text-[#9A6B2F]">
+                    {yunyeondoAge}세
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleAgeChange(yunyeondoAge + 1)}
+                    className="w-6 h-6 rounded-full bg-[#F5EFE8] flex items-center justify-center text-[#5C4E45]"
+                    aria-label="나이 늘리기"
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+
+              <input
+                type="range"
+                min={1}
+                max={75}
+                value={yunyeondoAge}
+                onChange={(e) => handleAgeChange(Number(e.target.value))}
+                className="w-full accent-[#9A6B2F] cursor-pointer"
+                aria-label="유년도 나이 선택 슬라이더"
+              />
+
+              <div className="flex items-center justify-between gap-2 bg-[#FBF8F4] rounded-xl px-3 py-2 border border-[#EDE4DA]">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#9A6B2F] truncate">
+                    {currentAgeMapping.label}
+                  </div>
+                  <div className="text-[11px] text-[#5C4E45] truncate">
+                    {currentAgeMapping.description}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenAgeRegion}
+                  className="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#9A6B2F] text-white"
+                >
+                  풀이 보기
+                </button>
+              </div>
+            </div>
+          )}
+
           <InteractiveFaceMap
             subView={subView}
             mode={mode}
             regions={currentRegions}
-            selectedRegionId={selectedRegion?.id ?? null}
-            onSelectRegion={(region) => setSelectedRegion(region)}
+            selectedRegionId={activeMapRegionId}
+            isZoomed={isZoomed}
+            onToggleZoom={() => setIsZoomed((z) => !z)}
+            onSelectRegion={(region) => {
+              setSelectedRegion(region);
+              setHighlightedRegionId(region.id);
+            }}
           />
 
           {/* Quick-tap Region Chips for 1-handed mobile use */}
@@ -202,12 +314,15 @@ export function App() {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {currentRegions.map((region) => {
-                const isSelected = selectedRegion?.id === region.id;
+                const isSelected = activeMapRegionId === region.id;
                 return (
                   <button
                     key={region.id}
                     type="button"
-                    onClick={() => setSelectedRegion(region)}
+                    onClick={() => {
+                      setSelectedRegion(region);
+                      setHighlightedRegionId(region.id);
+                    }}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                       isSelected
                         ? mode === 'health'
@@ -258,7 +373,10 @@ export function App() {
         mode={mode}
         checkedIds={checkedIds}
         onToggleCheck={handleToggleCheck}
-        onClose={() => setSelectedRegion(null)}
+        onClose={() => {
+          setSelectedRegion(null);
+          setIsZoomed(false);
+        }}
         onOpenImageModal={(src, title) => setImageModal({ src, title })}
       />
 

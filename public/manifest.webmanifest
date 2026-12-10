@@ -1,0 +1,17 @@
+{
+  "name": "명산 관상컨설팅",
+  "short_name": "명산관상",
+  "description": "얼굴 부위별 건강·내장기관 관찰 및 전통 관상·유년도 셀프 체크 웹앱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F4",
+  "theme_color": "#FBF8F4",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "1024x341",
+      "type": "image/png"
+    }
+  ]
+}

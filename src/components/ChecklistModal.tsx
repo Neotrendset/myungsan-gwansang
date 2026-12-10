@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Trash2, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Trash2, CheckCircle2, Copy, Check, Sparkles } from 'lucide-react';
 import { ALL_REGIONS } from '../data/faceData';
 
 interface ChecklistModalProps {
@@ -17,6 +17,8 @@ export const ChecklistModal: React.FC<ChecklistModalProps> = ({
   onClearAll,
   onClose,
 }) => {
+  const [copied, setCopied] = useState(false);
+
   if (!isOpen) return null;
 
   const items = checkedIds
@@ -28,6 +30,27 @@ export const ChecklistModal: React.FC<ChecklistModalProps> = ({
       return { key, region, symptom };
     })
     .filter((v): v is NonNullable<typeof v> => v !== null);
+
+  const handleCopyReport = async () => {
+    if (items.length === 0) return;
+    const text = [
+      '[명산 관상컨설팅 · 셀프 체크 리포트]',
+      ...items.map(
+        ({ region, symptom }, i) =>
+          `${i + 1}. ${region.name} - ${symptom.condition}\n   → ${symptom.meaning}`,
+      ),
+      '',
+      '※ 본 내용은 전통적 건강 관찰법과 관상학을 바탕으로 한 참고 정보입니다.',
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex justify-center items-end sm:items-center">
@@ -68,30 +91,59 @@ export const ChecklistModal: React.FC<ChecklistModalProps> = ({
               얼굴 부위를 눌러 해당하는 증상을 체크해 보세요.
             </div>
           ) : (
-            items.map(({ key, region, symptom }) => (
-              <div
-                key={key}
-                className="bg-white border border-[#EDE4DA] rounded-2xl p-3.5 flex items-start justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#9E3B57] shrink-0" />
-                    <span className="text-xs font-bold text-[#9E3B57]">{region.name}</span>
-                  </div>
-                  <h3 className="text-sm font-bold text-[#261F1B] mt-1">{symptom.condition}</h3>
-                  <p className="text-xs text-[#4A3E37] mt-1 leading-relaxed">{symptom.meaning}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onRemoveItem(key)}
-                  className="p-1.5 text-[#9A8A80] hover:text-[#9E3B57]"
-                  aria-label="삭제"
+            <>
+              {items.map(({ key, region, symptom }) => (
+                <div
+                  key={key}
+                  className="bg-white border border-[#EDE4DA] rounded-2xl p-3.5 flex items-start justify-between gap-3"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#9E3B57] shrink-0" />
+                      <span className="text-xs font-bold text-[#9E3B57]">{region.name}</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-[#261F1B] mt-1">{symptom.condition}</h3>
+                    <p className="text-xs text-[#4A3E37] mt-1 leading-relaxed">{symptom.meaning}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveItem(key)}
+                    className="p-1.5 text-[#9A8A80] hover:text-[#9E3B57]"
+                    aria-label="삭제"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+
+              <button
+                type="button"
+                onClick={handleCopyReport}
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-[#14233C] text-white text-xs font-bold shadow-xs hover:bg-[#1E3356] transition-colors"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-300" />
+                    <span>체크 리포트가 클립보드에 복사되었습니다!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>체크 리포트 텍스트 복사하기</span>
+                  </>
+                )}
+              </button>
+            </>
           )}
+
+          {/* Consulting Info Card */}
+          <div className="rounded-2xl bg-[#9A6B2F]/10 border border-[#9A6B2F]/25 p-3.5 text-xs text-[#5E401B] leading-relaxed">
+            <div className="flex items-center gap-1.5 font-bold mb-1 text-[#9A6B2F]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>명산 관상컨설팅 1:1 종합 상담 안내</span>
+            </div>
+            체크하신 리포트를 복사해 두시면 대면·비대면 관상 컨설팅 시 얼굴 전체 조화(3정·5악·12궁)와 함께 더욱 정밀한 풀이를 받아보실 수 있습니다.
+          </div>
         </div>
 
         <div className="p-3 bg-white border-t border-[#EDE4DA] text-[11px] text-[#8A7A70] text-center">
