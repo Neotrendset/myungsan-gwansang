@@ -303,7 +303,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
         source: '코.png #1',
       },
     ],
-    palace: '산근(山根) ~ 재백궁 측면',
+    palace: '재백궁(財帛宮) 측면',
     physiognomySummary: '타고난 체력과 중년의 직업·재물 흐름을 살핍니다.',
     physiognomyTraits: [
       {
@@ -667,6 +667,43 @@ export const HEALTH_REGIONS: FaceRegion[] = [
         feature: '눈썹꼬리와 털 다듬기 · 빠짐 주의',
         interpretation: '끝이 처지면 인정이 많고, 올라가면 끈기가 있습니다. 원문은 눈썹을 뽑거나 미는 것을 고독·재물 손실로 보았으며, 어느 날 눈썹이 빠지면 구설이나 뜻밖의 일을 점검하라고 일러줍니다.',
         source: '손님의 입을 볼 때 관상에서 살피는 것들.md',
+      },
+    ],
+  },
+  {
+    id: 'sangeun_face',
+    name: '산근 (눈 사이 · 코 시작부)',
+    subName: '질액궁 · 건강/체력',
+    view: 'face',
+    coords: [{ cx: 365, cy: 446, rx: 28, ry: 22 }],
+    healthOrgans: ['전신 건강', '면역력', '심장'],
+    healthSummary: '명궁(미간) 바로 아래 코가 시작되는 부위로, 타고난 기초 체력과 질병 저항력을 살핍니다.',
+    healthSymptoms: [
+      {
+        condition: '산근이 낮거나 오목하게 패임 · 가로 주름',
+        meaning: '기초 체력이 허약하거나 소화·순환기 계통이 약해 잔병치레가 잦을 수 있습니다.',
+        advice: '과로를 피하고 규칙적인 수면과 보온으로 기초 체력을 기르세요.',
+        source: '관상다이제스트.pdf (질액궁 · 산근)',
+      },
+      {
+        condition: '산근 부위가 검푸르거나 어두움',
+        meaning: '체내 순환 저하 및 피로 누적 신호일 수 있습니다.',
+        source: '관상다이제스트.pdf (5색 · 질액궁)',
+      },
+    ],
+    palace: '질액궁(疾厄宮) · 산근(山根)',
+    ageRange: '41세 전후 (중년 진입)',
+    physiognomySummary: '명궁 바로 아래 양 눈 사이 코뿌리 부위로, 평생의 건강·질병 유무와 기운이 시작되는 자리입니다.',
+    physiognomyTraits: [
+      {
+        feature: '높고 넓으며 맑고 윤택함',
+        interpretation: '활달하고 일생 동안 건강하며 평생의 기운이 힘차게 뻗어 나갑니다.',
+        source: '관상다이제스트.pdf (질액궁 · 산근) / 관상암기 필수사항-.pdf (9귀골)',
+      },
+      {
+        feature: '좁고 낮거나 오목하고 흠이 있음',
+        interpretation: '성격이 예리한 편이나 체력이 허약해 질병에 시달리기 쉬우므로 건강 관리에 힘써야 합니다.',
+        source: '관상다이제스트.pdf (질액궁 · 산근)',
       },
     ],
   },
