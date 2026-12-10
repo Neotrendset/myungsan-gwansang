@@ -60,8 +60,8 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     view: 'face',
     coords: [
       { cx: 365, cy: 248, rx: 120, ry: 24 },
-      { cx: 122, cy: 394, rx: 24, ry: 40 },
-      { cx: 602, cy: 394, rx: 24, ry: 40 },
+      { cx: 138, cy: 325, rx: 28, ry: 34 },
+      { cx: 585, cy: 325, rx: 28, ry: 34 },
     ],
     healthOrgans: ['비장', '췌장'],
     healthSummary: '혈관이 붉어지거나 핏줄, 뾰루지가 보이면 비장과 췌장이 약해진 상태입니다.',
@@ -73,8 +73,9 @@ export const HEALTH_REGIONS: FaceRegion[] = [
         source: '얼굴부위와 내장기관의 관계.png #2',
       },
     ],
-    palace: '천이궁(遷移宮 · 역마)',
+    palace: '천이궁(遷移宮 · 역마) · 변성(23·24) · 산림(29·30)',
     fiveElements: '목(木) · 손괘(巽)',
+    ageRange: '23~24세 · 29~30세 (유년도)',
     physiognomySummary: '이동운, 여행운, 외부 활동 및 타향운을 보는 자리입니다.',
     physiognomyTraits: [
       {
@@ -340,9 +341,9 @@ export const HEALTH_REGIONS: FaceRegion[] = [
         source: '코.png #3',
       },
     ],
-    palace: '재백궁(財帛宮) · 북악(北嶽)',
+    palace: '재백궁(財帛宮) · 연상(44) · 수상(45) · 북악(北嶽)',
     fiveElements: '토(土)',
-    ageRange: '41~50세 (중년운)',
+    ageRange: '44~45세 (유년도 · 중년운)',
     physiognomySummary: '금전운, 재산, 사업운과 중년의 운세를 보는 핵심 부위입니다.',
     physiognomyTraits: [
       {
@@ -466,7 +467,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     name: '윗입술 · 인중',
     subName: '위(위장) · 소화관 영역',
     view: 'face',
-    coords: [{ cx: 365, cy: 644, rx: 55, ry: 18 }],
+    coords: [{ cx: 365, cy: 646, rx: 55, ry: 15 }],
     healthOrgans: ['위(위장)', '십이지장'],
     healthSummary: '윗입술이 마르거나 얇고 거칠어지면 위에 열이 있거나 소화 기능이 떨어진 상태입니다.',
     healthSymptoms: [
@@ -585,7 +586,7 @@ export const HEALTH_REGIONS: FaceRegion[] = [
     name: '턱 · 입 주변',
     subName: '생식기 · 방광 영역',
     view: 'face',
-    coords: [{ cx: 365, cy: 766, rx: 95, ry: 48 }],
+    coords: [{ cx: 365, cy: 774, rx: 95, ry: 40 }],
     healthOrgans: ['생식기', '방광'],
     healthSummary: '턱이나 입 주변의 뾰루지, 거무스름함, 붉어짐은 생식기·호르몬 불균형이나 방광 신호입니다.',
     healthSymptoms: [
@@ -605,8 +606,8 @@ export const HEALTH_REGIONS: FaceRegion[] = [
         source: '얼굴진단.pdf p.6',
       },
     ],
-    palace: '지각학당 · 노복궁 · 중악(지각)',
-    ageRange: '51세 이후 (말년운 · 하정)',
+    palace: '지각학당 · 노복궁 · 지고(62·63) · 송당(70) · 지각(71) · 시골(74·75)',
+    ageRange: '62~75세 (유년도 · 말년운 · 하정)',
     physiognomySummary: '말년운, 노년운, 부하운과 삶의 마무리·안정감을 봅니다.',
     physiognomyTraits: [
       {
@@ -704,6 +705,137 @@ export const HEALTH_REGIONS: FaceRegion[] = [
         feature: '좁고 낮거나 오목하고 흠이 있음',
         interpretation: '성격이 예리한 편이나 체력이 허약해 질병에 시달리기 쉬우므로 건강 관리에 힘써야 합니다.',
         source: '관상다이제스트.pdf (질액궁 · 산근)',
+      },
+    ],
+  },
+  {
+    id: 'eye_face',
+    name: '눈 (눈동자 · 눈꺼풀)',
+    subName: '간장 · 중양(37)·중음(38)',
+    view: 'face',
+    coords: [
+      { cx: 245, cy: 438, rx: 46, ry: 22 },
+      { cx: 475, cy: 438, rx: 46, ry: 22 },
+    ],
+    healthOrgans: ['간(肝)', '담낭', '전신 순환'],
+    healthSummary: '눈 테두리 붉어짐, 흰자위 황달, 눈두덩 부스럼, 잦은 눈물과 눈곱으로 간장 및 대사 상태를 살핍니다.',
+    healthSymptoms: [
+      {
+        condition: '눈 테두리가 빨갛다 / 흰자위 전체가 노랗다',
+        meaning: '붉은 테두리는 급성 간(肝)질환, 노란 흰자위는 황달 신호일 수 있습니다.',
+        source: '얼굴진단.pdf p.1',
+      },
+      {
+        condition: '눈물이 쉽게 난다 / 눈두덩에 노란 부스럼 / 눈곱',
+        meaning: '눈물은 간 기능 저하, 눈두덩 노란 부스럼은 중성 지방치 상승, 잦은 눈곱은 유제품 과다 섭취와 관련 있습니다.',
+        source: '얼굴진단.pdf p.1',
+      },
+    ],
+    palace: '감찰관(監察官) · 전택궁(田宅宮) · 중양(37)·중음(38)',
+    ageRange: '37~38세 (유년도 · 중년운)',
+    physiognomySummary: '눈은 마음의 창으로 지혜와 판단력, 부동산·가정 환경을 봅니다. (운의 비중 35%)',
+    physiognomyTraits: [
+      {
+        feature: '흑백이 선명하고 눈빛에 신기(神氣)가 있음',
+        interpretation: '판단력이 뛰어나고 중년운과 사회운이 밝으며 대인관계가 안정적입니다.',
+        source: '관상암기 필수사항-.pdf (5관 · 3정)',
+      },
+      {
+        feature: '눈이 흐리고 짝짝이이거나 삼백안·사백안임',
+        interpretation: '정신이 산만하거나 부부 인연·구설에 주의가 필요합니다.',
+        source: '관상다이제스트.pdf (눈) / 관상암기 필수사항-.pdf (4독)',
+      },
+    ],
+    referenceImage: '/images/eye.png',
+  },
+  {
+    id: 'eye_corner_face',
+    name: '눈꼬리 · 어미',
+    subName: '부부궁 · 소양(39)·소음(40)',
+    view: 'face',
+    coords: [
+      { cx: 174, cy: 438, rx: 24, ry: 20 },
+      { cx: 546, cy: 438, rx: 24, ry: 20 },
+    ],
+    healthOrgans: ['목', '기관', '식도', '갑상선'],
+    healthSummary: '눈의 바깥쪽(눈꼬리 방향)은 목, 기관지, 식도, 갑상선 등의 상태를 반영합니다.',
+    healthSymptoms: [
+      {
+        condition: '눈 바깥쪽 흰자위 흰색 반점',
+        meaning: '위, 십이지장, 식도, 갑상선 등에 문제가 발생한 신호일 수 있습니다.',
+        source: '눈.png (B)',
+      },
+    ],
+    palace: '부부궁(夫婦宮 · 처첩궁) · 소양(39)·소음(40)',
+    ageRange: '39~40세 (유년도)',
+    physiognomySummary: '눈꼬리 옆(어미·간문) 부위는 배우자운, 부부 관계, 애정운을 봅니다.',
+    physiognomyTraits: [
+      {
+        feature: '살이 도톰하고 매끈하며 윤택함',
+        interpretation: '부부 해로하고 배우자 덕이 있으며 애정운이 원만합니다.',
+        source: '관상암기 필수사항-.pdf (십이궁)',
+      },
+      {
+        feature: '깊게 패이거나 흉터·잡티·점이 있음',
+        interpretation: '배우자와의 갈등이나 애정 풍파를 겪기 쉬우므로 배려와 소통이 중요합니다.',
+        source: '관상다이제스트.pdf (처첩궁)',
+      },
+    ],
+  },
+  {
+    id: 'philtrum_face',
+    name: '인중 (코밑 · 입 위)',
+    subName: '수명 · 자손 · 인중(51)',
+    view: 'face',
+    coords: [{ cx: 365, cy: 618, rx: 28, ry: 15 }],
+    healthOrgans: ['생식기', '소화기', '전신 기력'],
+    healthSummary: '코끝 아래에서 윗입술까지 패인 부위로, 호흡·소화·생식 기능과 수명의 기운을 살핍니다.',
+    healthSymptoms: [
+      {
+        condition: '콧날 아래 콧물이 흐르거나 인중이 붉음',
+        meaning: '눈·귀·목 문제나 소화·위장·폐·신장에 이상이 생겼을 때 콧물이 흐를 수 있습니다.',
+        source: '코.png #5',
+      },
+    ],
+    palace: '질액궁(疾厄宮 · 인중) · 인중(51)',
+    ageRange: '51세 (유년도)',
+    physiognomySummary: '생명력과 수명, 자녀운, 만년운의 문턱을 보는 중요한 부위입니다.',
+    physiognomyTraits: [
+      {
+        feature: '길고 깊으며 또렷함',
+        interpretation: '대범하고 건강하며 만년운과 자손복이 좋습니다.',
+        source: '관상다이제스트.pdf (인중)',
+      },
+      {
+        feature: '짧고 좁으며 얕거나 끊어짐 (악독)',
+        interpretation: '소심하거나 인정이 부족해 보일 수 있고 인복이 약해질 수 있으니 너그러운 마음가짐이 좋습니다.',
+        source: '관상암기 필수사항-.pdf (4독) / 관상다이제스트.pdf',
+      },
+    ],
+  },
+  {
+    id: 'seungjang_face',
+    name: '승장 (아랫입술 아래)',
+    subName: '수분 대사 · 승장(61)',
+    view: 'face',
+    coords: [{ cx: 365, cy: 714, rx: 36, ry: 16 }],
+    healthOrgans: ['방광', '생식기', '위장'],
+    healthSummary: '아랫입술 바로 아래 오목한 부위로, 수분 대사와 위장·하복부 순환 상태를 반영합니다.',
+    healthSymptoms: [
+      {
+        condition: '승장 부위에 만성적인 종기나 뾰루지가 반복됨',
+        meaning: '위장이나 십이지장 궤양, 또는 생식기·호르몬 불균형이 의심될 수 있습니다.',
+        source: '얼굴진단.pdf p.6, p.7',
+      },
+    ],
+    palace: '승장(承漿) · 하정 진입부',
+    ageRange: '61세 (유년도)',
+    physiognomySummary: '61세 이후 말년운이 시작되는 관문으로, 재물과 복을 담아내는 그릇을 봅니다.',
+    physiognomyTraits: [
+      {
+        feature: '적당히 오목하고 밝으며 흉이나 잡티가 없음',
+        interpretation: '말년으로 갈수록 생활이 안정되고 복록이 모입니다.',
+        source: '유년도(61 승장) / 관상다이제스트.pdf',
       },
     ],
   },
