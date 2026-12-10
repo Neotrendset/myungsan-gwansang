@@ -15,6 +15,7 @@ export interface AnalyzedROI {
 export interface FaceAnalysisResult {
   width: number;
   height: number;
+  whiteBalanceApplied: boolean;
   rois: AnalyzedROI[];
 }
 
@@ -194,7 +195,11 @@ function classifyColorAndLuster(
   };
 }
 
-export async function analyzeFaceImage(img: HTMLImageElement): Promise<FaceAnalysisResult> {
+export async function analyzeFaceImage(
+  img: HTMLImageElement,
+  options: { autoWhiteBalance?: boolean } = {},
+): Promise<FaceAnalysisResult> {
+  const { autoWhiteBalance = true } = options;
   const landmarker = await getFaceLandmarker();
 
   // Draw scaled image onto offscreen canvas (max 720px for fast pixel sampling)
@@ -216,6 +221,40 @@ export async function analyzeFaceImage(img: HTMLImageElement): Promise<FaceAnaly
   }
 
   const lm = result.faceLandmarks[0];
+
+  // Optional Sclera-anchored Gray-World White Balance correction
+  let whiteBalanceApplied = false;
+  if (autoWhiteBalance && lm[133] && lm[362]) {
+    // Sample small sclera patches near inner eye corners (slightly outward toward iris)
+    const leftScleraX = lm[133].x * 0.7 + lm[33].x * 0.3;
+    const leftScleraY = lm[133].y * 0.7 + lm[159].y * 0.3;
+    const rightScleraX = lm[362].x * 0.7 + lm[263].x * 0.3;
+    const rightScleraY = lm[362].y * 0.7 + lm[386].y * 0.3;
+
+    const s1 = samplePatch(ctx, leftScleraX, leftScleraY, width, height);
+    const s2 = samplePatch(ctx, rightScleraX, rightScleraY, width, height);
+    const sr = (s1.r + s2.r) / 2;
+    const sg = (s1.g + s2.g) / 2;
+    const sb = (s1.b + s2.b) / 2;
+    const avg = (sr + sg + sb) / 3;
+
+    if (sr > 40 && sg > 40 && sb > 40 && avg > 40) {
+      const clampGain = (g: number) => Math.max(0.82, Math.min(1.18, g));
+      const gainR = clampGain(avg / sr);
+      const gainG = clampGain(avg / sg);
+      const gainB = clampGain(avg / sb);
+
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = Math.min(255, Math.round(d[i] * gainR));
+        d[i + 1] = Math.min(255, Math.round(d[i + 1] * gainG));
+        d[i + 2] = Math.min(255, Math.round(d[i + 2] * gainB));
+      }
+      ctx.putImageData(imgData, 0, 0);
+      whiteBalanceApplied = true;
+    }
+  }
 
   // Baseline skin tone from forehead + both cheeks
   const foreheadPatch = samplePatch(ctx, lm[10].x, lm[10].y, width, height);
@@ -256,5 +295,5 @@ export async function analyzeFaceImage(img: HTMLImageElement): Promise<FaceAnaly
     };
   });
 
-  return { width, height, rois };
+  return { width, height, whiteBalanceApplied, rois };
 }

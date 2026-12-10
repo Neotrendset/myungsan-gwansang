@@ -15,6 +15,11 @@ import {
   Wand2,
   Loader2,
   ShieldCheck,
+  Copy,
+  Check,
+  Download,
+  TrendingUp,
+  TrendingDown,
 } from 'lucide-react';
 import {
   CHALSAEK_ZONES,
@@ -32,6 +37,7 @@ interface ChalsaekRecord {
   zoneName: string;
   colorName: string;
   luster: LusterState;
+  lusterScore?: number;
   tense: TenseState;
   verdict: string;
 }
@@ -47,9 +53,11 @@ export const ChalsaekWizard: React.FC = () => {
 
   // Photo/Camera AI analysis states
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [autoWB, setAutoWB] = useState<boolean>(true);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<FaceAnalysisResult | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -77,26 +85,17 @@ export const ChalsaekWizard: React.FC = () => {
     };
   }, [photoUrl]);
 
-  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    const nextUrl = URL.createObjectURL(file);
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    setPhotoUrl(nextUrl);
+  const runAnalysis = async (url: string, wb: boolean) => {
     setAnalysisError(null);
-    setAnalysisResult(null);
     setIsAnalyzing(true);
-
     try {
       const img = new Image();
-      img.src = nextUrl;
+      img.src = url;
       await new Promise<void>((resolve, reject) => {
         img.onload = () => resolve();
         img.onerror = () => reject(new Error('이미지를 불러올 수 없습니다.'));
       });
-      const res = await analyzeFaceImage(img);
+      const res = await analyzeFaceImage(img, { autoWhiteBalance: wb });
       setAnalysisResult(res);
       const matched = res.rois.find((r) => r.zoneId === zoneId) ?? res.rois[0];
       if (matched) {
@@ -110,6 +109,26 @@ export const ChalsaekWizard: React.FC = () => {
       );
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const nextUrl = URL.createObjectURL(file);
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoUrl(nextUrl);
+    setAnalysisResult(null);
+    await runAnalysis(nextUrl, autoWB);
+  };
+
+  const handleToggleAutoWB = async () => {
+    const nextWB = !autoWB;
+    setAutoWB(nextWB);
+    if (photoUrl) {
+      await runAnalysis(photoUrl, nextWB);
     }
   };
 
@@ -152,10 +171,134 @@ export const ChalsaekWizard: React.FC = () => {
       zoneName: zone.name,
       colorName: color.name,
       luster,
+      lusterScore: activeRoi ? activeRoi.lusterScore : luster === 'glossy' ? 75 : 35,
       tense,
       verdict: finalVerdict,
     };
-    setHistory((prev) => [newRec, ...prev].slice(0, 10));
+    setHistory((prev) => [newRec, ...prev].slice(0, 15));
+  };
+
+  const handleCopyAllSummary = async () => {
+    if (!analysisResult) return;
+    const now = new Date();
+    const lines = analysisResult.rois.map((roi) => {
+      const z = CHALSAEK_ZONES.find((item) => item.id === roi.zoneId);
+      const c = CHALSAEK_COLORS.find((item) => item.id === roi.suggestedColorId);
+      const v = c ? (roi.suggestedLuster === 'glossy' ? c.glossyVerdict : c.dullVerdict) : '주의';
+      return `- ${z?.name ?? roi.zoneId}: ${c?.name ?? '-'} / ${roi.suggestedLuster === 'glossy' ? '윤기 있음' : '윤기 없음'}(${roi.lusterScore}점) → ${v}`;
+    });
+    const text = [
+      `[명산 관상컨설팅 · 6개 부위 기색·찰색 종합 리포트]`,
+      `일시: ${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      ...lines,
+      '',
+      '※ 본 결과는 전통 찰색 관찰법에 따른 참고용 보조 지표입니다.',
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleDownloadReportPng = () => {
+    if (!analysisResult) return;
+    const w = 720;
+    const h = 680;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Background
+    ctx.fillStyle = '#FBF8F4';
+    ctx.fillRect(0, 0, w, h);
+
+    // Top Header Banner
+    ctx.fillStyle = '#14233C';
+    ctx.fillRect(0, 0, w, 96);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('명산 관상컨설팅 · 기색·찰색 종합 리포트', 36, 48);
+    ctx.fillStyle = '#D6C7B2';
+    ctx.font = '15px sans-serif';
+    const now = new Date();
+    ctx.fillText(
+      `측정 일시: ${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} · ${analysisResult.whiteBalanceApplied ? '조명 자동 보정 적용' : '원본 조명'}`,
+      36,
+      76,
+    );
+
+    // Rows for 6 ROIs
+    let y = 132;
+    analysisResult.rois.forEach((roi) => {
+      const z = CHALSAEK_ZONES.find((item) => item.id === roi.zoneId);
+      const c = CHALSAEK_COLORS.find((item) => item.id === roi.suggestedColorId);
+      const verdict = c ? (roi.suggestedLuster === 'glossy' ? c.glossyVerdict : c.dullVerdict) : '주의';
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#E5DBD0';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(32, y, w - 64, 72, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sampled RGB dot
+      ctx.fillStyle = `rgb(${roi.rgb[0]}, ${roi.rgb[1]}, ${roi.rgb[2]})`;
+      ctx.beginPath();
+      ctx.arc(64, y + 36, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+      ctx.stroke();
+
+      // Zone name & color
+      ctx.fillStyle = '#14233C';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(z?.name ?? roi.zoneId, 94, y + 30);
+
+      ctx.fillStyle = '#5C4E45';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(
+        `${c?.name ?? '-'}  |  ${roi.suggestedLuster === 'glossy' ? '윤기 있음' : '윤기 없음'} (${roi.lusterScore}/100)`,
+        94,
+        y + 54,
+      );
+
+      // Verdict pill
+      ctx.fillStyle =
+        verdict === '길조' ? '#D1FAE5' : verdict === '주의' ? '#FEF3C7' : '#FFE4E6';
+      ctx.beginPath();
+      ctx.roundRect(w - 134, y + 18, 82, 36, 18);
+      ctx.fill();
+
+      ctx.fillStyle =
+        verdict === '길조' ? '#065F46' : verdict === '주의' ? '#92400E' : '#9F1239';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(verdict, w - 93, y + 42);
+      ctx.textAlign = 'left';
+
+      y += 84;
+    });
+
+    // Footer
+    ctx.fillStyle = '#7A6A60';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      '© 2026 명산 관상컨설팅 · 본 결과는 전통 찰색 관찰법에 따른 참고 정보입니다.',
+      w / 2,
+      h - 22,
+    );
+
+    const link = document.createElement('a');
+    link.download = `myungsan-chalsaek-${now.getTime()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
   };
 
   return (
@@ -212,14 +355,28 @@ export const ChalsaekWizard: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex items-center justify-center gap-1 text-[10px] text-[#7A6A60]">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-          <span>사진은 서버로 전송되지 않고 기기 내에서만 분석됩니다.</span>
+        {/* White Balance Toggle & Privacy Note */}
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-1 text-[10px] text-[#7A6A60]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+            <span>기기 내 안전 분석 (서버 미전송)</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleToggleAutoWB}
+            className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
+              autoWB
+                ? 'bg-[#14233C] text-white border-[#14233C]'
+                : 'bg-[#F5EFE8] text-[#6B5B51] border-[#E5DBD0]'
+            }`}
+          >
+            조명 보정 {autoWB ? 'ON' : 'OFF'}
+          </button>
         </div>
 
         {/* Face Canvas: Either User Photo with AI Landmarks OR Default Face Map */}
         {photoUrl ? (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="relative w-full max-w-[300px] mx-auto overflow-hidden rounded-2xl border border-[#EDE4DA] bg-[#FBF8F4]">
               <img src={photoUrl} alt="업로드된 얼굴 사진" className="w-full h-auto block" />
 
@@ -242,7 +399,10 @@ export const ChalsaekWizard: React.FC = () => {
                     const zoneMeta = CHALSAEK_ZONES.find((z) => z.id === roi.zoneId);
                     const cx = roi.x * analysisResult.width;
                     const cy = roi.y * analysisResult.height;
-                    const rBase = Math.max(14, Math.min(analysisResult.width, analysisResult.height) * 0.045);
+                    const rBase = Math.max(
+                      14,
+                      Math.min(analysisResult.width, analysisResult.height) * 0.045,
+                    );
                     return (
                       <g
                         key={roi.zoneId}
@@ -326,6 +486,105 @@ export const ChalsaekWizard: React.FC = () => {
                   >
                     <Wand2 className="w-3 h-3" />
                     <span>적용</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 6-Zone Summary Table + Copy / PNG Export */}
+            {analysisResult && (
+              <div className="rounded-2xl bg-[#FBF8F4] border border-[#E5DBD0] p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-[#14233C]">
+                    6개 부위 한눈에 종합 리포트
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#7A6A60]">
+                    행 터치 시 바로 적용
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  {analysisResult.rois.map((roi) => {
+                    const z = CHALSAEK_ZONES.find((item) => item.id === roi.zoneId);
+                    const c = CHALSAEK_COLORS.find((item) => item.id === roi.suggestedColorId);
+                    const v = c
+                      ? roi.suggestedLuster === 'glossy'
+                        ? c.glossyVerdict
+                        : c.dullVerdict
+                      : '주의';
+                    const isRowActive = roi.zoneId === zoneId;
+                    return (
+                      <button
+                        key={roi.zoneId}
+                        type="button"
+                        onClick={() => {
+                          setZoneId(roi.zoneId);
+                          setColorId(roi.suggestedColorId);
+                          setLuster(roi.suggestedLuster);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-left transition-all ${
+                          isRowActive
+                            ? 'bg-white border-[#14233C] shadow-2xs'
+                            : 'bg-white/70 border-[#EDE4DA]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                            style={{
+                              backgroundColor: `rgb(${roi.rgb[0]}, ${roi.rgb[1]}, ${roi.rgb[2]})`,
+                            }}
+                          />
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-[#261F1B]">
+                              {z?.name.split('(')[0].trim()}
+                            </span>
+                            <span className="text-[11px] text-[#7A6A60] ml-1.5">
+                              {c?.name.split('(')[0].trim()} · 윤기 {roi.lusterScore}
+                            </span>
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            v === '길조'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : v === '주의'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {v}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleCopyAllSummary}
+                    className="flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-white border border-[#E5DBD0] text-[11px] font-bold text-[#261F1B] hover:border-[#14233C]"
+                  >
+                    {copiedSummary ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>복사됨!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>종합 텍스트 복사</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadReportPng}
+                    className="flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-[#14233C] text-white text-[11px] font-bold hover:bg-[#1E3356]"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>결과지(PNG) 저장</span>
                   </button>
                 </div>
               </div>
@@ -584,11 +843,13 @@ export const ChalsaekWizard: React.FC = () => {
         </button>
       </div>
 
-      {/* Saved History */}
+      {/* Saved History with Trend Tracking */}
       {history.length > 0 && (
         <div className="rounded-3xl bg-white border border-[#E9E0D6] p-3.5 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#261F1B]">최근 찰색 기록 ({history.length})</span>
+            <span className="text-xs font-bold text-[#261F1B]">
+              최근 찰색 기록 및 변화 추이 ({history.length})
+            </span>
             <button
               type="button"
               onClick={() => setHistory([])}
@@ -598,29 +859,63 @@ export const ChalsaekWizard: React.FC = () => {
             </button>
           </div>
           <div className="space-y-1.5">
-            {history.map((rec) => (
-              <div
-                key={rec.id}
-                className="flex items-center justify-between gap-2 bg-[#FBF8F4] border border-[#EDE4DA] rounded-xl px-3 py-2 text-xs"
-              >
-                <div className="min-w-0">
-                  <div className="font-bold text-[#261F1B] truncate">
-                    {rec.zoneName} · {rec.colorName} ({rec.luster === 'glossy' ? '윤기' : '무윤기'})
-                  </div>
-                  <div className="text-[11px] text-[#7A6A60]">
-                    {rec.date} · {TENSE_INFO[rec.tense].label} · <strong>{rec.verdict}</strong>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setHistory((prev) => prev.filter((item) => item.id !== rec.id))}
-                  className="p-1 text-[#9A8A80] hover:text-[#9E3B57]"
-                  aria-label="기록 삭제"
+            {history.map((rec, idx) => {
+              const prevSameZone = history
+                .slice(idx + 1)
+                .find((item) => item.zoneName === rec.zoneName && item.lusterScore !== undefined);
+              const delta =
+                rec.lusterScore !== undefined && prevSameZone?.lusterScore !== undefined
+                  ? rec.lusterScore - prevSameZone.lusterScore
+                  : null;
+
+              return (
+                <div
+                  key={rec.id}
+                  className="flex items-center justify-between gap-2 bg-[#FBF8F4] border border-[#EDE4DA] rounded-xl px-3 py-2 text-xs"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-bold text-[#261F1B] truncate">
+                        {rec.zoneName} · {rec.colorName} (
+                        {rec.luster === 'glossy' ? '윤기' : '무윤기'})
+                      </span>
+                      {delta !== null && delta !== 0 && (
+                        <span
+                          className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                            delta > 0
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {delta > 0 ? (
+                            <TrendingUp className="w-3 h-3" />
+                          ) : (
+                            <TrendingDown className="w-3 h-3" />
+                          )}
+                          <span>
+                            윤기 {delta > 0 ? `+${delta}` : delta}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#7A6A60]">
+                      {rec.date} · {TENSE_INFO[rec.tense].label} · <strong>{rec.verdict}</strong>
+                      {rec.lusterScore !== undefined && ` · 윤기 ${rec.lusterScore}점`}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHistory((prev) => prev.filter((item) => item.id !== rec.id))
+                    }
+                    className="p-1 text-[#9A8A80] hover:text-[#9E3B57]"
+                    aria-label="기록 삭제"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
