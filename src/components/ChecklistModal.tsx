@@ -7,6 +7,7 @@ interface ChecklistModalProps {
   checkedIds: string[];
   onRemoveItem: (key: string) => void;
   onClearAll: () => void;
+  onOpenConsultation: () => void;
   onClose: () => void;
 }
 
@@ -15,6 +16,7 @@ export const ChecklistModal: React.FC<ChecklistModalProps> = ({
   checkedIds,
   onRemoveItem,
   onClearAll,
+  onOpenConsultation,
   onClose,
 }) => {
   const [copied, setCopied] = useState(false);
@@ -137,12 +139,24 @@ export const ChecklistModal: React.FC<ChecklistModalProps> = ({
           )}
 
           {/* Consulting Info Card */}
-          <div className="rounded-2xl bg-[#9A6B2F]/10 border border-[#9A6B2F]/25 p-3.5 text-xs text-[#5E401B] leading-relaxed">
-            <div className="flex items-center gap-1.5 font-bold mb-1 text-[#9A6B2F]">
+          <div className="rounded-2xl bg-[#9A6B2F]/10 border border-[#9A6B2F]/25 p-3.5 text-xs text-[#5E401B] leading-relaxed space-y-2">
+            <div className="flex items-center gap-1.5 font-bold text-[#9A6B2F]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>명산 관상컨설팅 1:1 종합 상담 안내</span>
             </div>
-            체크하신 리포트를 복사해 두시면 대면·비대면 관상 컨설팅 시 얼굴 전체 조화(3정·5악·12궁)와 함께 더욱 정밀한 풀이를 받아보실 수 있습니다.
+            <p>
+              체크하신 리포트를 바탕으로 대면·비대면 관상 컨설팅 시 얼굴 전체 조화(3정·5악·12궁)와 함께 더욱 정밀한 풀이를 받아보실 수 있습니다.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenConsultation();
+              }}
+              className="w-full py-2 rounded-xl bg-[#9A6B2F] text-white font-bold text-xs hover:bg-[#825824] transition-colors"
+            >
+              1:1 상담 신청서 작성하기
+            </button>
           </div>
         </div>
 

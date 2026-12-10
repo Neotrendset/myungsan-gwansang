@@ -12,6 +12,7 @@ import {
   BookMarked,
   Layers,
   Eye,
+  MessageCircle,
 } from 'lucide-react';
 import { AppMode, FaceRegion, SubViewType } from './types/face';
 import {
@@ -30,6 +31,7 @@ import { SearchModal } from './components/SearchModal';
 import { ChecklistModal } from './components/ChecklistModal';
 import { PhysiognomyGuideModal } from './components/PhysiognomyGuideModal';
 import { ChalsaekWizard } from './components/ChalsaekWizard';
+import { ConsultationModal } from './components/ConsultationModal';
 
 const SUB_VIEWS: { id: SubViewType; label: string }[] = [
   { id: 'face', label: '정면 얼굴' },
@@ -52,6 +54,7 @@ export function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isConsultOpen, setIsConsultOpen] = useState(false);
   const [imageModal, setImageModal] = useState<{ src: string; title: string } | null>(null);
 
   const [checkedIds, setCheckedIds] = useState<string[]>(() => {
@@ -407,6 +410,24 @@ export function App() {
             </>
           )}
 
+          {/* 1:1 Consultation CTA Banner */}
+          <div className="rounded-2xl bg-[#14233C] text-white p-3.5 flex items-center justify-between gap-3 shadow-sm">
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold">명산 관상컨설팅 1:1 정밀 상담</div>
+              <p className="text-[11px] text-[#D6C7B2] mt-0.5 truncate">
+                내 체크 기록을 담아 맞춤 관상·기색 풀이를 받아보세요
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsConsultOpen(true)}
+              className="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#9A6B2F] text-white text-xs font-bold hover:bg-[#B07C38] transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>상담 신청</span>
+            </button>
+          </div>
+
           {/* Disclaimer Banner */}
           <div className="rounded-2xl bg-[#F3ECE4] border border-[#E5DBD0] p-3 flex items-start gap-2 text-[11px] text-[#6B5B51] leading-relaxed">
             <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#8A7A70]" />
@@ -454,6 +475,7 @@ export function App() {
         checkedIds={checkedIds}
         onRemoveItem={handleToggleCheck}
         onClearAll={() => setCheckedIds([])}
+        onOpenConsultation={() => setIsConsultOpen(true)}
         onClose={() => setIsChecklistOpen(false)}
       />
 
@@ -461,6 +483,13 @@ export function App() {
       <PhysiognomyGuideModal
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
+      />
+
+      {/* Consultation Modal */}
+      <ConsultationModal
+        isOpen={isConsultOpen}
+        checkedIds={checkedIds}
+        onClose={() => setIsConsultOpen(false)}
       />
 
       {/* Original Infographic Lightbox */}

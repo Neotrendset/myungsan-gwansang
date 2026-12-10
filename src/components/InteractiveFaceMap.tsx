@@ -25,6 +25,10 @@ export const InteractiveFaceMap: React.FC<InteractiveFaceMapProps> = ({
   onSelectRegion,
 }) => {
   const config = VIEW_CONFIG[subView];
+  const imageSrc =
+    subView === 'face' && mode === 'physiognomy'
+      ? '/images/face-physiognomy.png'
+      : config.image;
   const accentColor = mode === 'health' ? '#9E3B57' : '#9A6B2F';
   const accentFill = mode === 'health' ? 'rgba(158, 59, 87, 0.22)' : 'rgba(154, 107, 47, 0.22)';
   const idleFill = mode === 'health' ? 'rgba(158, 59, 87, 0.06)' : 'rgba(154, 107, 47, 0.06)';
@@ -68,7 +72,7 @@ export const InteractiveFaceMap: React.FC<InteractiveFaceMapProps> = ({
           }}
         >
           <img
-            src={config.image}
+            src={imageSrc}
             alt={config.title}
             className="w-full h-auto block pointer-events-none"
             draggable={false}
