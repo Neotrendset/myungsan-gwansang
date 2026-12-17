@@ -351,7 +351,7 @@ export const Module4ObservationLab: React.FC<Module4Props> = ({
                 type="text"
                 value={subjectLabel}
                 onChange={(e) => setSubjectLabel(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-xl border border-[#E5DBD0] text-xs bg-[#FBF8F4]"
+                className="w-full px-2.5 py-2 rounded-xl border border-[#E5DBD0] text-base sm:text-xs bg-[#FBF8F4]"
               />
             </div>
             <div>
@@ -361,7 +361,7 @@ export const Module4ObservationLab: React.FC<Module4Props> = ({
               <select
                 value={phase}
                 onChange={(e) => setPhase(e.target.value as ObservationNote['phase'])}
-                className="w-full px-2.5 py-1.5 rounded-xl border border-[#E5DBD0] text-xs bg-[#FBF8F4]"
+                className="w-full px-2.5 py-2 rounded-xl border border-[#E5DBD0] text-base sm:text-xs bg-[#FBF8F4]"
               >
                 <option value="선천상(본괘)">선천상(본괘)</option>
                 <option value="후천상(변괘)">후천상(변괘)</option>
@@ -408,7 +408,7 @@ export const Module4ObservationLab: React.FC<Module4Props> = ({
                 value={changingLinesInput}
                 onChange={(e) => setChangingLinesInput(e.target.value)}
                 placeholder="1~6 쉼표 구분"
-                className="w-full px-2.5 py-1.5 rounded-xl border border-[#E5DBD0] text-xs bg-[#FBF8F4]"
+                className="w-full px-2.5 py-1.5 rounded-xl border border-[#E5DBD0] text-base sm:text-xs bg-[#FBF8F4]"
               />
             </div>
           </div>
@@ -443,7 +443,7 @@ export const Module4ObservationLab: React.FC<Module4Props> = ({
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
             placeholder="기색·형상·생활 습관 변화 메모를 남겨 보세요..."
-            className="w-full px-3 py-2 rounded-xl border border-[#E5DBD0] text-xs bg-[#FBF8F4]"
+            className="w-full px-3 py-2 rounded-xl border border-[#E5DBD0] text-base sm:text-xs bg-[#FBF8F4]"
           />
 
           <button

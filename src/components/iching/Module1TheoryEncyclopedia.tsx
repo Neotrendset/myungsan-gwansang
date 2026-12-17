@@ -181,7 +181,41 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#E5DBD0] overflow-hidden">
+          {/* Mobile Card Stack */}
+          <div className="space-y-2.5 md:hidden">
+            {TRIGRAMS.map((t) => (
+              <div
+                key={`mob-${t.id}`}
+                className="rounded-2xl bg-white border border-[#E5DBD0] p-3.5 space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-extrabold text-[#14233C]">
+                    <span className="text-lg mr-1.5">{t.symbol}</span>
+                    {t.name}({t.hanja})
+                  </div>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F5EFE8] text-[#5C4E45]">
+                    {t.elementLabel} · {t.nature}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="rounded-xl bg-[#FBF8F4] border border-[#EDE4DA] p-2.5">
+                    <div className="font-bold text-[#14233C]">『설괘전』 신체 취상</div>
+                    <div className="text-[#4A3E37] mt-0.5">{t.seolgwaeBody}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FDF6EC] border border-[#E6CFAF] p-2.5">
+                    <div className="font-bold text-[#8C581A]">얼굴 구궁 ({t.ninePalaceProvince})</div>
+                    <div className="text-[#4A3E37] mt-0.5">
+                      {t.direction} · {t.ninePalaceRegion}
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#5C4E45] leading-relaxed">{t.seolgwaeNote}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop 4-col Table */}
+          <div className="hidden md:block rounded-2xl bg-white border border-[#E5DBD0] overflow-hidden">
             <div className="grid grid-cols-4 bg-[#F5EFE8] px-3 py-2.5 text-[11px] font-extrabold text-[#4A3E37] border-b border-[#E5DBD0]">
               <div>팔괘 · 오행</div>
               <div>『설괘전』 신체 취상</div>
@@ -367,7 +401,7 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
               value={classicQuery}
               onChange={(e) => setClassicQuery(e.target.value)}
               placeholder="구주, 팔괘, 심변관, 신기 등 고전 키워드를 검색하세요..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#E5DBD0] text-xs text-[#261F1B] focus:outline-none focus:border-[#9A6B2F]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#E5DBD0] text-base sm:text-xs text-[#261F1B] focus:outline-none focus:border-[#9A6B2F]"
             />
           </div>
 

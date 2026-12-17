@@ -36,6 +36,7 @@ export const IChingLearningApp: React.FC = () => {
   const [evidenceFilter, setEvidenceFilter] = useState<'all' | EvidenceTag>('all');
   const [selectedTermId, setSelectedTermId] = useState<string>('geunchwijusin');
   const [termHistory, setTermHistory] = useState<string[]>([]);
+  const [isNoticeExpanded, setIsNoticeExpanded] = useState(false);
   const [returnModule, setReturnModule] = useState<{
     id: ContentModuleId;
     label: string;
@@ -139,8 +140,8 @@ export const IChingLearningApp: React.FC = () => {
           </div>
         </div>
 
-        {/* 6 Module Tabs (5 Learning Modules + Glossary) */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
+        {/* 6 Module Tabs (Mobile: horizontal scroll pills / Desktop: 6-col grid) */}
+        <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:grid sm:grid-cols-6 sm:gap-1 sm:overflow-visible sm:pb-0">
           {MODULES.map((m) => {
             const Icon = m.icon;
             const active = activeModule === m.id;
@@ -155,7 +156,7 @@ export const IChingLearningApp: React.FC = () => {
                   }
                   setActiveModule(m.id);
                 }}
-                className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold border transition-all ${
+                className={`shrink-0 flex items-center justify-center gap-1.5 py-2.5 px-3 sm:px-1.5 rounded-xl text-xs font-bold border transition-all min-h-[40px] ${
                   active
                     ? m.id === 'glossary'
                       ? 'bg-[#14233C] text-white border-[#14233C] shadow-xs'
@@ -165,20 +166,31 @@ export const IChingLearningApp: React.FC = () => {
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden md:inline truncate">{m.label}</span>
-                <span className="md:hidden truncate">{m.shortLabel}</span>
+                <span className="md:hidden whitespace-nowrap">{m.shortLabel}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Scientific Limitation Notice */}
-      <div className="rounded-2xl bg-[#F4F7FC] border border-[#C6D4EC] px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-[#284472] leading-relaxed">
-        <Info className="w-4 h-4 shrink-0 mt-0.5" />
-        <span>
-          <strong>학습 안내:</strong> 얼굴 형태나{' '}
-          <GlossaryText text="기색" onOpenGlossary={handleOpenGlossaryFromModule} />만으로 성격·질병·운명을 단정할 수 없습니다. 본 도구는 <strong>[고전 전승]</strong> 문헌 근거와 현대적 학습을 위한 <strong>[연구 모형]</strong> 알고리즘을 명확히 구분하여 원리를 탐구하도록 설계되었습니다.
-        </span>
+      {/* Scientific Limitation Notice (Compact on mobile, expandable) */}
+      <div className="rounded-2xl bg-[#F4F7FC] border border-[#C6D4EC] px-3.5 py-2 text-[11px] text-[#284472] leading-relaxed">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2 min-w-0">
+            <Info className="w-4 h-4 shrink-0 mt-0.5" />
+            <span className={isNoticeExpanded ? '' : 'line-clamp-1 sm:line-clamp-none'}>
+              <strong>학습 안내:</strong> 얼굴 형태나{' '}
+              <GlossaryText text="기색" onOpenGlossary={handleOpenGlossaryFromModule} />만으로 성격·질병·운명을 단정할 수 없습니다. 본 도구는 <strong>[고전 전승]</strong> 문헌 근거와 <strong>[연구 모형]</strong> 알고리즘을 구분해 원리를 탐구합니다.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsNoticeExpanded((v) => !v)}
+            className="sm:hidden shrink-0 text-[10px] font-extrabold underline text-[#284472]"
+          >
+            {isNoticeExpanded ? '접기' : '더보기'}
+          </button>
+        </div>
       </div>
 
       {/* Keep Modules 1~5 mounted via CSS hidden so user state is preserved when visiting Glossary */}

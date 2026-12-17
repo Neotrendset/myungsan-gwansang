@@ -73,8 +73,8 @@ const HexagramLinesGraphic: React.FC<{
             type="button"
             disabled={!interactive}
             onClick={() => onToggleLine?.(lineNum)}
-            className={`group flex items-center gap-2 rounded-md px-1.5 py-0.5 transition-colors ${
-              interactive ? 'cursor-pointer hover:bg-[#F5EFE8]' : 'cursor-default'
+            className={`group flex items-center gap-2 rounded-lg px-2 py-1.5 min-h-[34px] transition-colors ${
+              interactive ? 'cursor-pointer hover:bg-[#F5EFE8] active:bg-[#EFE7DD]' : 'cursor-default'
             } ${isChanging ? 'bg-rose-50 ring-1 ring-rose-300' : ''}`}
             title={interactive ? `${lineNum}효 동효 토글` : undefined}
           >
@@ -271,7 +271,7 @@ export const Module3HexagramSimulator: React.FC<Module3Props> = ({
                       <button
                         type="button"
                         onClick={() => setLineVal(line.key, 0)}
-                        className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-all ${
+                        className={`min-h-[42px] py-1.5 px-1.5 rounded-lg text-[11px] font-bold leading-tight border transition-all ${
                           current === 0
                             ? 'bg-[#14233C] text-white border-[#14233C]'
                             : 'bg-white text-[#5C4E45] border-[#E5DBD0]'
@@ -282,7 +282,7 @@ export const Module3HexagramSimulator: React.FC<Module3Props> = ({
                       <button
                         type="button"
                         onClick={() => setLineVal(line.key, 'ambiguous')}
-                        className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-all ${
+                        className={`min-h-[42px] py-1.5 px-1.5 rounded-lg text-[11px] font-bold leading-tight border transition-all ${
                           current === 'ambiguous'
                             ? 'bg-amber-600 text-white border-amber-600'
                             : 'bg-white text-[#7A6A60] border-[#E5DBD0]'
@@ -293,7 +293,7 @@ export const Module3HexagramSimulator: React.FC<Module3Props> = ({
                       <button
                         type="button"
                         onClick={() => setLineVal(line.key, 1)}
-                        className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-all ${
+                        className={`min-h-[42px] py-1.5 px-1.5 rounded-lg text-[11px] font-bold leading-tight border transition-all ${
                           current === 1
                             ? 'bg-[#9A6B2F] text-white border-[#9A6B2F]'
                             : 'bg-white text-[#5C4E45] border-[#E5DBD0]'

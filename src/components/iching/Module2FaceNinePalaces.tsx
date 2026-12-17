@@ -359,10 +359,10 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
         </div>
       </div>
 
-      {/* Right Learning Panel */}
-      <div className="lg:col-span-6 space-y-3">
+      {/* Right Learning Panel (Mobile: Selected Palace Card first, then 3x3 grid) */}
+      <div className="lg:col-span-6 flex flex-col gap-3">
         {/* 3x3 낙서구궁 빠른 선택기 */}
-        <div className="rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
+        <div className="order-2 lg:order-1 rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-extrabold text-[#14233C]">
               <GlossaryText text="낙서구궁 · 구주팔괘 방위판 (3×3)" onOpenGlossary={onOpenGlossary} />
@@ -420,7 +420,7 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
         </div>
 
         {/* Selected Palace Detail Card */}
-        <div className="rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
+        <div className="order-1 lg:order-2 rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="text-[11px] font-bold text-[#9A6B2F]">
@@ -462,7 +462,7 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
 
         {/* 유년운기부위 타임라인 슬라이더 */}
         {showYunyeondo && (
-          <div className="rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
+          <div className="order-3 rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-[#9E3B57]" />
@@ -470,14 +470,14 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
                   유년운기부위 타임라인 (1~75세)
                 </span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setYunyeondoAge((a) => Math.max(1, a - 1))}
-                  className="w-6 h-6 rounded-full bg-[#F5EFE8] flex items-center justify-center text-[#5C4E45]"
+                  className="w-8 h-8 rounded-full bg-[#F5EFE8] flex items-center justify-center text-[#5C4E45] active:scale-95"
                   aria-label="나이 줄이기"
                 >
-                  <Minus className="w-3 h-3" />
+                  <Minus className="w-3.5 h-3.5" />
                 </button>
                 <span className="min-w-11 text-center text-xs font-extrabold text-[#9E3B57]">
                   {yunyeondoAge}세
@@ -485,10 +485,10 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
                 <button
                   type="button"
                   onClick={() => setYunyeondoAge((a) => Math.min(75, a + 1))}
-                  className="w-6 h-6 rounded-full bg-[#F5EFE8] flex items-center justify-center text-[#5C4E45]"
+                  className="w-8 h-8 rounded-full bg-[#F5EFE8] flex items-center justify-center text-[#5C4E45] active:scale-95"
                   aria-label="나이 늘리기"
                 >
-                  <Plus className="w-3 h-3" />
+                  <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -512,7 +512,7 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
 
         {/* 육효 연구 모형 설명 */}
         {canShowResearchLayer && showSixLines && (
-          <div className="rounded-2xl bg-[#F4F7FC] border border-[#C6D4EC] p-4 space-y-2">
+          <div className="order-4 rounded-2xl bg-[#F4F7FC] border border-[#C6D4EC] p-4 space-y-2">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-extrabold text-[#284472]">
                 얼굴 육효(六爻) 배속 안내
