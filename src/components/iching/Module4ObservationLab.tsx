@@ -16,10 +16,17 @@ import {
 } from '../../utils/faceProportionAnalyzer';
 import { ObservationNote, TrigramId } from '../../types/iching';
 import { EvidenceBadge } from './EvidenceBadge';
+import { GlossaryText, OpenGlossaryHandler } from './GlossaryText';
+
+interface Module4Props {
+  onOpenGlossary?: OpenGlossaryHandler;
+}
 
 const NOTES_STORAGE_KEY = 'iching-observation-notes-v1';
 
-export const Module4ObservationLab: React.FC = () => {
+export const Module4ObservationLab: React.FC<Module4Props> = ({
+  onOpenGlossary,
+}) => {
   // Photo proportion guide state
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -186,9 +193,9 @@ export const Module4ObservationLab: React.FC = () => {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       {/* Left: Photo Proportion Guide */}
       <div className="lg:col-span-6 rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-extrabold text-[#14233C]">
-            사진 비율 가이드 (삼정 · 좌우 대칭)
+            <GlossaryText text="사진 비율 가이드 (삼정 · 좌우 대칭)" onOpenGlossary={onOpenGlossary} />
           </h3>
           <EvidenceBadge tag="research" />
         </div>

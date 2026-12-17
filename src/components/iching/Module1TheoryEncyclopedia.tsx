@@ -8,15 +8,18 @@ import {
 } from '../../data/ichingData';
 import { EvidenceTag, FiveElementId } from '../../types/iching';
 import { EvidenceBadge } from './EvidenceBadge';
+import { GlossaryText, OpenGlossaryHandler } from './GlossaryText';
 
 interface Module1Props {
   evidenceFilter: 'all' | EvidenceTag;
+  onOpenGlossary?: OpenGlossaryHandler;
 }
 
 type SubTab = 'taiji' | 'bagua' | 'five' | 'classics';
 
 export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
   evidenceFilter,
+  onOpenGlossary,
 }) => {
   const [subTab, setSubTab] = useState<SubTab>('taiji');
   const [selectedElement, setSelectedElement] = useState<FiveElementId>('wood');
@@ -106,7 +109,10 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
               <EvidenceBadge tag="classical" />
             </div>
             <p className="text-xs text-[#5C4E45] leading-relaxed">
-              『주역』 계사전의 “가까이 몸에서 취한다(근취저신)”는 원리에 따라, 관상을 볼 때 살피는 8가지 핵심 기준(형·골·육·신·기·색·동·정)의 음양 균형과 태과·불급을 정리했습니다.
+              <GlossaryText
+                text="『주역』 계사전의 “가까이 몸에서 취한다(근취저신)”는 원리에 따라, 관상을 볼 때 살피는 8가지 핵심 기준(형·골·육·신·기·색·동·정)의 음양 균형과 태과·불급을 정리했습니다."
+                onOpenGlossary={onOpenGlossary}
+              />
             </p>
           </div>
 
@@ -141,10 +147,12 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
 
                 <div className="text-[11px] text-[#5C4E45] bg-[#FBF8F4] rounded-xl p-2.5 border border-[#EDE4DA] space-y-1">
                   <div>
-                    <strong className="text-[#261F1B]">중화 기준:</strong> {item.balanceNote}
+                    <strong className="text-[#261F1B]">중화 기준:</strong>{' '}
+                    <GlossaryText text={item.balanceNote} onOpenGlossary={onOpenGlossary} />
                   </div>
                   <div>
-                    <strong className="text-[#9E3B57]">태과·불급:</strong> {item.excessDeficit}
+                    <strong className="text-[#9E3B57]">태과·불급:</strong>{' '}
+                    <GlossaryText text={item.excessDeficit} onOpenGlossary={onOpenGlossary} />
                   </div>
                 </div>
 
@@ -166,7 +174,10 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
               <EvidenceBadge tag="classical" />
             </div>
             <p className="text-xs text-[#4A3E37] leading-relaxed">
-              『주역』 <strong>설괘전</strong>은 팔괘의 고유한 성정(물상)을 인체 기관(건=머리, 리=눈, 태=입 등)에 빗댄 <strong>기능적 취상 체계</strong>입니다. 반면, 『신상전편』의 <strong>구주팔괘간지도(얼굴 구궁)</strong>는 후천팔괘의 방위(남=리·위, 북=감·아래, 동=진·우측, 서=태·좌측)를 얼굴 평면 위에 펼쳐 기색과 유년 흐름을 살피는 <strong>공간·방위 체계</strong>이므로 두 체계는 모순되지 않고 상호 보완합니다.
+              <GlossaryText
+                text="『주역』 설괘전은 팔괘의 고유한 성정(물상)을 인체 기관(건=머리, 리=눈, 태=입 등)에 빗댄 기능적 취상 체계입니다. 반면, 『신상전편』의 구주팔괘간지도(얼굴 구궁)는 후천팔괘의 방위(남=리·위, 북=감·아래, 동=진·우측, 서=태·좌측)를 얼굴 평면 위에 펼쳐 기색과 유년운기 흐름을 살피는 공간·방위 체계이므로 두 체계는 모순되지 않고 상호 보완합니다."
+                onOpenGlossary={onOpenGlossary}
+              />
             </p>
           </div>
 
@@ -296,7 +307,10 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
                 >
                   <div className="flex items-center justify-between">
                     <div className="text-xs font-extrabold text-[#261F1B]">
-                      {organ.name} · <span className="text-[#9A6B2F]">{organ.officialTitle}</span>
+                      {organ.name} ·{' '}
+                      <span className="text-[#9A6B2F]">
+                        <GlossaryText text={organ.officialTitle} onOpenGlossary={onOpenGlossary} />
+                      </span>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#E5DBD0]">
                       {FIVE_ELEMENT_META[organ.element].name}
@@ -342,7 +356,9 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
                   <h4 className="text-xs font-extrabold text-[#14233C]">{p.title}</h4>
                   <EvidenceBadge tag={p.tag} />
                 </div>
-                <p className="text-xs text-[#4A3E37] leading-relaxed">{p.text}</p>
+                <p className="text-xs text-[#4A3E37] leading-relaxed">
+                  <GlossaryText text={p.text} onOpenGlossary={onOpenGlossary} />
+                </p>
                 <div className="text-[10px] text-[#8A7A70]">{p.source}</div>
               </div>
             ))}

@@ -4,13 +4,16 @@ import { QUIZ_QUESTIONS, RUBRIC_CASES } from '../../data/ichingData';
 import { resolveTrigramCandidates } from '../../utils/ichingLogic';
 import { EvidenceTag } from '../../types/iching';
 import { EvidenceBadge } from './EvidenceBadge';
+import { GlossaryText, OpenGlossaryHandler } from './GlossaryText';
 
 interface Module5Props {
   evidenceFilter: 'all' | EvidenceTag;
+  onOpenGlossary?: OpenGlossaryHandler;
 }
 
 export const Module5QuizPractice: React.FC<Module5Props> = ({
   evidenceFilter,
+  onOpenGlossary,
 }) => {
   const [subTab, setSubTab] = useState<'quiz' | 'rubric'>('quiz');
   const [levelFilter, setLevelFilter] = useState<'전체' | '기초' | '중급' | '심화'>('전체');
@@ -143,7 +146,7 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
                   </div>
 
                   <p className="text-xs font-bold text-[#14233C] leading-relaxed">
-                    {q.question}
+                    <GlossaryText text={q.question} onOpenGlossary={onOpenGlossary} />
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -192,7 +195,9 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
                       <div className="font-extrabold mb-0.5">
                         {isCorrect ? '정답입니다!' : '아쉽습니다. 해설을 확인해 보세요.'}
                       </div>
-                      <p>{q.explanation}</p>
+                      <p>
+                        <GlossaryText text={q.explanation} onOpenGlossary={onOpenGlossary} />
+                      </p>
                       <div className="text-[10px] opacity-75 mt-1">출처: {q.source}</div>
                     </div>
                   )}
@@ -233,7 +238,7 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
               {currentCase.title} ({currentCase.regionName})
             </div>
             <p className="text-xs text-[#4A3E37] leading-relaxed">
-              {currentCase.description}
+              <GlossaryText text={currentCase.description} onOpenGlossary={onOpenGlossary} />
             </p>
           </div>
 
@@ -362,7 +367,9 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
                   ? `정확합니다! (${expectedTrigram.symbol} ${expectedTrigram.name}괘)`
                   : `기준 정답은 ${expectedTrigram.symbol} ${expectedTrigram.name}괘(상:${currentCase.expectedTop} / 중:${currentCase.expectedMid} / 초:${currentCase.expectedBottom})입니다.`}
               </div>
-              <p className="text-[11px] leading-relaxed">{currentCase.explanation}</p>
+              <p className="text-[11px] leading-relaxed">
+                <GlossaryText text={currentCase.explanation} onOpenGlossary={onOpenGlossary} />
+              </p>
             </div>
           )}
         </div>

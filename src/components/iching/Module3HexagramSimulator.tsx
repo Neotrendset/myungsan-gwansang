@@ -23,6 +23,11 @@ import {
 } from '../../utils/ichingLogic';
 import { FiveElementId, LineValue, TrigramId } from '../../types/iching';
 import { EvidenceBadge } from './EvidenceBadge';
+import { GlossaryText, OpenGlossaryHandler } from './GlossaryText';
+
+interface Module3Props {
+  onOpenGlossary?: OpenGlossaryHandler;
+}
 
 type SimTab = 'trigram' | 'hexagram' | 'elements' | 'dynamic';
 
@@ -108,7 +113,9 @@ const HexagramLinesGraphic: React.FC<{
   );
 };
 
-export const Module3HexagramSimulator: React.FC = () => {
+export const Module3HexagramSimulator: React.FC<Module3Props> = ({
+  onOpenGlossary,
+}) => {
   const [simTab, setSimTab] = useState<SimTab>('trigram');
 
   // 1. 3효 이진 변환 실험기 상태
@@ -453,12 +460,14 @@ export const Module3HexagramSimulator: React.FC = () => {
               <div className="rounded-xl bg-[#FBF8F4] border border-[#EDE4DA] p-3">
                 <div className="font-extrabold text-[#14233C]">관상학적 관계 해설</div>
                 <p className="text-[#4A3E37] mt-1 leading-relaxed">
-                  {combinedHexagram.physiognomyReading}
+                  <GlossaryText text={combinedHexagram.physiognomyReading} onOpenGlossary={onOpenGlossary} />
                 </p>
               </div>
               <div className="rounded-xl bg-[#F4F7FC] border border-[#C6D4EC] p-3">
                 <div className="font-extrabold text-[#284472]">학습 관찰 포인트</div>
-                <p className="text-[#4A3E37] mt-1 leading-relaxed">{combinedHexagram.advice}</p>
+                <p className="text-[#4A3E37] mt-1 leading-relaxed">
+                  <GlossaryText text={combinedHexagram.advice} onOpenGlossary={onOpenGlossary} />
+                </p>
               </div>
             </div>
 
@@ -649,8 +658,12 @@ export const Module3HexagramSimulator: React.FC = () => {
             </div>
 
             <div className={`rounded-xl border p-3 text-xs ${elementRelation.badgeColor}`}>
-              <div className="font-extrabold">{elementRelation.title}</div>
-              <p className="mt-1 text-[11px] leading-relaxed">{elementRelation.description}</p>
+              <div className="font-extrabold">
+                <GlossaryText text={elementRelation.title} onOpenGlossary={onOpenGlossary} />
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed">
+                <GlossaryText text={elementRelation.description} onOpenGlossary={onOpenGlossary} />
+              </p>
             </div>
           </div>
 
@@ -666,10 +679,14 @@ export const Module3HexagramSimulator: React.FC = () => {
                   className="rounded-xl bg-[#FBF8F4] border border-[#EDE4DA] p-3 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-extrabold text-[#14233C]">{cond.name}</span>
+                    <span className="text-xs font-extrabold text-[#14233C]">
+                      <GlossaryText text={cond.name} onOpenGlossary={onOpenGlossary} />
+                    </span>
                     <EvidenceBadge tag={cond.tag} />
                   </div>
-                  <p className="text-[11px] text-[#4A3E37] leading-snug">{cond.summary}</p>
+                  <p className="text-[11px] text-[#4A3E37] leading-snug">
+                    <GlossaryText text={cond.summary} onOpenGlossary={onOpenGlossary} />
+                  </p>
                   <p className="text-[10px] text-[#7A6A60]">예: {cond.faceExample}</p>
                 </div>
               ))}
@@ -685,10 +702,16 @@ export const Module3HexagramSimulator: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-extrabold text-[#14233C]">
-                  동적 관상(본괘 · 호괘 · 변괘 · 착괘 · 종괘) 비교기
+                  <GlossaryText
+                    text="동적 관상(본괘 · 호괘 · 변괘 · 착괘 · 종괘) 비교기"
+                    onOpenGlossary={onOpenGlossary}
+                  />
                 </h3>
                 <p className="text-[11px] text-[#6B5B51]">
-                  아래 본괘의 효(1~6효)를 클릭해 동효(변화가 일어난 부위)를 지정하면 4가지 변화 괘가 즉시 계산됩니다.
+                  <GlossaryText
+                    text="아래 본괘의 효(1~6효)를 클릭해 동효(변화가 일어난 부위)를 지정하면 4가지 변화 괘가 즉시 계산됩니다."
+                    onOpenGlossary={onOpenGlossary}
+                  />
                 </p>
               </div>
               <button

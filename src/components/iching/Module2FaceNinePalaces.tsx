@@ -8,9 +8,11 @@ import {
 import { HEALTH_REGIONS, YUNYEONDO_AGES } from '../../data/faceData';
 import { EvidenceTag, TrigramId } from '../../types/iching';
 import { EvidenceBadge } from './EvidenceBadge';
+import { GlossaryText, OpenGlossaryHandler } from './GlossaryText';
 
 interface Module2Props {
   evidenceFilter: 'all' | EvidenceTag;
+  onOpenGlossary?: OpenGlossaryHandler;
 }
 
 type SelectedPalaceId = TrigramId | 'zhong';
@@ -24,6 +26,7 @@ const LUOSHU_GRID_ORDER: SelectedPalaceId[] = [
 
 export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
   evidenceFilter,
+  onOpenGlossary,
 }) => {
   const [showNinePalace, setShowNinePalace] = useState(true);
   const [showThreeJung, setShowThreeJung] = useState(true);
@@ -362,7 +365,7 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
         <div className="rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-extrabold text-[#14233C]">
-              낙서구궁 · 구주팔괘 방위판 (3×3)
+              <GlossaryText text="낙서구궁 · 구주팔괘 방위판 (3×3)" onOpenGlossary={onOpenGlossary} />
             </h3>
             <EvidenceBadge tag="classical" />
           </div>
@@ -452,7 +455,7 @@ export const Module2FaceNinePalaces: React.FC<Module2Props> = ({
           </div>
 
           <p className="text-xs text-[#4A3E37] leading-relaxed">
-            {selectedPalace.data.classicalSummary}
+            <GlossaryText text={selectedPalace.data.classicalSummary} onOpenGlossary={onOpenGlossary} />
           </p>
           <div className="text-[10px] text-[#8A7A70]">{selectedPalace.data.source}</div>
         </div>

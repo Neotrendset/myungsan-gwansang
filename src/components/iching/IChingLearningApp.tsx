@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  BookA,
   BookOpen,
   Compass,
   FileText,
@@ -15,8 +16,11 @@ import { Module2FaceNinePalaces } from './Module2FaceNinePalaces';
 import { Module3HexagramSimulator } from './Module3HexagramSimulator';
 import { Module4ObservationLab } from './Module4ObservationLab';
 import { Module5QuizPractice } from './Module5QuizPractice';
+import { GlossaryView } from './GlossaryView';
+import { GlossaryText } from './GlossaryText';
 
-type ModuleId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5';
+type ModuleId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'glossary';
+type ContentModuleId = Exclude<ModuleId, 'glossary'>;
 
 const MODULES: { id: ModuleId; label: string; shortLabel: string; icon: React.ElementType }[] = [
   { id: 'm1', label: '1. 이론 도감', shortLabel: '이론 도감', icon: BookOpen },
@@ -24,11 +28,59 @@ const MODULES: { id: ModuleId; label: string; shortLabel: string; icon: React.El
   { id: 'm3', label: '3. 64괘 시뮬레이터', shortLabel: '64괘 실습', icon: Hexagon },
   { id: 'm4', label: '4. 관찰·비율 노트', shortLabel: '관찰 노트', icon: FileText },
   { id: 'm5', label: '5. 퀴즈·루브릭', shortLabel: '퀴즈 연습', icon: GraduationCap },
+  { id: 'glossary', label: '용어 사전', shortLabel: '용어 사전', icon: BookA },
 ];
 
 export const IChingLearningApp: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ModuleId>('m1');
   const [evidenceFilter, setEvidenceFilter] = useState<'all' | EvidenceTag>('all');
+  const [selectedTermId, setSelectedTermId] = useState<string>('geunchwijusin');
+  const [termHistory, setTermHistory] = useState<string[]>([]);
+  const [returnModule, setReturnModule] = useState<{
+    id: ContentModuleId;
+    label: string;
+  } | null>(null);
+
+  const handleOpenGlossaryFromModule = (termId: string) => {
+    if (activeModule !== 'glossary') {
+      const modMeta = MODULES.find((m) => m.id === activeModule);
+      setReturnModule({
+        id: activeModule,
+        label: modMeta?.label ?? '이전 화면',
+      });
+      setTermHistory([]);
+    } else if (selectedTermId !== termId) {
+      setTermHistory((prev) => [...prev, selectedTermId]);
+    }
+    setSelectedTermId(termId);
+    setActiveModule('glossary');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectTermInsideGlossary = (termId: string) => {
+    if (termId !== selectedTermId) {
+      setTermHistory((prev) => [...prev, selectedTermId]);
+      setSelectedTermId(termId);
+    }
+  };
+
+  const handleStepBackTerm = () => {
+    setTermHistory((prev) => {
+      if (prev.length === 0) return prev;
+      const next = [...prev];
+      const last = next.pop()!;
+      setSelectedTermId(last);
+      return next;
+    });
+  };
+
+  const handleReturnToModule = () => {
+    if (returnModule) {
+      setActiveModule(returnModule.id);
+      setReturnModule(null);
+      setTermHistory([]);
+    }
+  };
 
   return (
     <div className="space-y-3.5">
@@ -42,7 +94,7 @@ export const IChingLearningApp: React.FC = () => {
                 주역 관상법(역학관상법) 인터랙티브 학습실
               </h2>
               <p className="text-[10px] text-[#7A6A60]">
-                『주역』·『신상전편』·『마의상법』의 원리를 직접 조작하며 익힙니다
+                점선이 표시된 한자·역학 용어를 누르면 용어사전으로 이동해 뜻을 확인하고 돌아올 수 있습니다
               </p>
             </div>
           </div>
@@ -87,8 +139,8 @@ export const IChingLearningApp: React.FC = () => {
           </div>
         </div>
 
-        {/* 5 Module Tabs */}
-        <div className="grid grid-cols-5 gap-1">
+        {/* 6 Module Tabs (5 Learning Modules + Glossary) */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
           {MODULES.map((m) => {
             const Icon = m.icon;
             const active = activeModule === m.id;
@@ -96,10 +148,18 @@ export const IChingLearningApp: React.FC = () => {
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setActiveModule(m.id)}
+                onClick={() => {
+                  if (m.id !== 'glossary') {
+                    setReturnModule(null);
+                    setTermHistory([]);
+                  }
+                  setActiveModule(m.id);
+                }}
                 className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold border transition-all ${
                   active
-                    ? 'bg-[#9A6B2F] text-white border-[#9A6B2F] shadow-xs'
+                    ? m.id === 'glossary'
+                      ? 'bg-[#14233C] text-white border-[#14233C] shadow-xs'
+                      : 'bg-[#9A6B2F] text-white border-[#9A6B2F] shadow-xs'
                     : 'bg-[#FBF8F4] text-[#5C4E45] border-[#EDE4DA] hover:border-[#9A6B2F]/40'
                 }`}
               >
@@ -116,21 +176,46 @@ export const IChingLearningApp: React.FC = () => {
       <div className="rounded-2xl bg-[#F4F7FC] border border-[#C6D4EC] px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-[#284472] leading-relaxed">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
         <span>
-          <strong>학습 안내:</strong> 얼굴 형태나 기색만으로 성격·질병·운명을 단정할 수 없습니다. 본 도구는 <strong>[고전 전승]</strong> 문헌 근거와 현대적 학습을 위한 <strong>[연구 모형]</strong> 알고리즘을 명확히 구분하여 원리를 탐구하도록 설계되었습니다.
+          <strong>학습 안내:</strong> 얼굴 형태나{' '}
+          <GlossaryText text="기색" onOpenGlossary={handleOpenGlossaryFromModule} />만으로 성격·질병·운명을 단정할 수 없습니다. 본 도구는 <strong>[고전 전승]</strong> 문헌 근거와 현대적 학습을 위한 <strong>[연구 모형]</strong> 알고리즘을 명확히 구분하여 원리를 탐구하도록 설계되었습니다.
         </span>
       </div>
 
-      {/* Active Module Body */}
-      {activeModule === 'm1' && (
-        <Module1TheoryEncyclopedia evidenceFilter={evidenceFilter} />
-      )}
-      {activeModule === 'm2' && (
-        <Module2FaceNinePalaces evidenceFilter={evidenceFilter} />
-      )}
-      {activeModule === 'm3' && <Module3HexagramSimulator />}
-      {activeModule === 'm4' && <Module4ObservationLab />}
-      {activeModule === 'm5' && (
-        <Module5QuizPractice evidenceFilter={evidenceFilter} />
+      {/* Keep Modules 1~5 mounted via CSS hidden so user state is preserved when visiting Glossary */}
+      <div className={activeModule === 'm1' ? 'block' : 'hidden'}>
+        <Module1TheoryEncyclopedia
+          evidenceFilter={evidenceFilter}
+          onOpenGlossary={handleOpenGlossaryFromModule}
+        />
+      </div>
+      <div className={activeModule === 'm2' ? 'block' : 'hidden'}>
+        <Module2FaceNinePalaces
+          evidenceFilter={evidenceFilter}
+          onOpenGlossary={handleOpenGlossaryFromModule}
+        />
+      </div>
+      <div className={activeModule === 'm3' ? 'block' : 'hidden'}>
+        <Module3HexagramSimulator onOpenGlossary={handleOpenGlossaryFromModule} />
+      </div>
+      <div className={activeModule === 'm4' ? 'block' : 'hidden'}>
+        <Module4ObservationLab onOpenGlossary={handleOpenGlossaryFromModule} />
+      </div>
+      <div className={activeModule === 'm5' ? 'block' : 'hidden'}>
+        <Module5QuizPractice
+          evidenceFilter={evidenceFilter}
+          onOpenGlossary={handleOpenGlossaryFromModule}
+        />
+      </div>
+      {activeModule === 'glossary' && (
+        <GlossaryView
+          selectedTermId={selectedTermId}
+          onSelectTerm={handleSelectTermInsideGlossary}
+          evidenceFilter={evidenceFilter}
+          returnLabel={returnModule?.label ?? null}
+          onReturn={handleReturnToModule}
+          canStepBackTerm={termHistory.length > 0}
+          onStepBackTerm={handleStepBackTerm}
+        />
       )}
     </div>
   );
