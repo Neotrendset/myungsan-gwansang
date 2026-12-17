@@ -374,6 +374,38 @@ export const Module3HexagramSimulator: React.FC<Module3Props> = ({
                 ))}
               </div>
             </div>
+
+            {/* 3효 판별 시각 가이드 */}
+            <div className="rounded-2xl bg-white border border-[#E5DBD0] p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold text-[#14233C]">
+                  3효 판별 시각 기준표 (0 vs 1)
+                </h4>
+                <EvidenceBadge tag="research" />
+              </div>
+              <img
+                src="/images/three-lines-guide.jpg"
+                alt="3효 이진 변환 시각 기준표 (기색·형상·구조)"
+                className="w-full h-auto rounded-xl border border-[#EDE4DA]"
+              />
+              <div className="grid grid-cols-3 gap-1.5 text-[10px] text-[#5C4E45] text-center">
+                <div className="rounded-lg bg-[#FBF8F4] p-1.5 border border-[#EDE4DA]">
+                  <strong className="text-[#14233C]">상효 (기색)</strong>
+                  <br />
+                  탁함(0) ↔ 밝음(1)
+                </div>
+                <div className="rounded-lg bg-[#FBF8F4] p-1.5 border border-[#EDE4DA]">
+                  <strong className="text-[#14233C]">중효 (형상)</strong>
+                  <br />
+                  부드러움(0) ↔ 단단함(1)
+                </div>
+                <div className="rounded-lg bg-[#FBF8F4] p-1.5 border border-[#EDE4DA]">
+                  <strong className="text-[#14233C]">초효 (구조)</strong>
+                  <br />
+                  함몰(0) ↔ 돌출(1)
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

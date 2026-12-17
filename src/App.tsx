@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import {
   HeartPulse,
   Sparkles,
@@ -14,6 +14,7 @@ import {
   Eye,
   MessageCircle,
   Compass,
+  BookA,
 } from 'lucide-react';
 import { AppMode, FaceRegion, SubViewType } from './types/face';
 import {
@@ -31,9 +32,17 @@ import { BottomSheet } from './components/BottomSheet';
 import { SearchModal } from './components/SearchModal';
 import { ChecklistModal } from './components/ChecklistModal';
 import { PhysiognomyGuideModal } from './components/PhysiognomyGuideModal';
-import { ChalsaekWizard } from './components/ChalsaekWizard';
+import { GlossaryView } from './components/iching/GlossaryView';
 import { ConsultationModal } from './components/ConsultationModal';
-import { IChingLearningApp } from './components/iching/IChingLearningApp';
+
+const ChalsaekWizard = lazy(() =>
+  import('./components/ChalsaekWizard').then((m) => ({ default: m.ChalsaekWizard })),
+);
+const IChingLearningApp = lazy(() =>
+  import('./components/iching/IChingLearningApp').then((m) => ({
+    default: m.IChingLearningApp,
+  })),
+);
 
 const SUB_VIEWS: { id: SubViewType; label: string }[] = [
   { id: 'face', label: '정면 얼굴' },
@@ -56,6 +65,8 @@ export function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isGlobalGlossaryOpen, setIsGlobalGlossaryOpen] = useState(false);
+  const [globalGlossaryTermId, setGlobalGlossaryTermId] = useState('geunchwijusin');
   const [isConsultOpen, setIsConsultOpen] = useState(false);
   const [imageModal, setImageModal] = useState<{ src: string; title: string } | null>(null);
 
@@ -168,6 +179,15 @@ export function App() {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
+                onClick={() => setIsGlobalGlossaryOpen(true)}
+                className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-[#E5DBD0] text-xs font-semibold text-[#14233C] hover:border-[#14233C]/40"
+                aria-label="용어사전"
+              >
+                <BookA className="w-4 h-4" />
+                <span className="hidden sm:inline">사전</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsGuideOpen(true)}
                 className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-[#E5DBD0] text-xs font-semibold text-[#9A6B2F] hover:border-[#9A6B2F]/50"
                 aria-label="관상 도감"
@@ -207,14 +227,14 @@ export function App() {
                 setMode('health');
                 setHighlightedRegionId(null);
               }}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
+              className={`flex items-center justify-center gap-0.5 sm:gap-1 py-2 px-1 rounded-xl text-[10px] sm:text-[11px] font-bold transition-all ${
                 mode === 'health'
                   ? 'bg-white text-[#9E3B57] shadow-sm'
                   : 'text-[#7A6A60]'
               }`}
             >
-              <HeartPulse className="w-3.5 h-3.5" />
-              <span>건강 · 장기</span>
+              <HeartPulse className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">건강 · 장기</span>
             </button>
             <button
               type="button"
@@ -222,14 +242,14 @@ export function App() {
                 setMode('physiognomy');
                 setSelectedRegion(null);
               }}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
+              className={`flex items-center justify-center gap-0.5 sm:gap-1 py-2 px-1 rounded-xl text-[10px] sm:text-[11px] font-bold transition-all ${
                 mode === 'physiognomy'
                   ? 'bg-white text-[#9A6B2F] shadow-sm'
                   : 'text-[#7A6A60]'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>관상 · 운세</span>
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">관상 · 운세</span>
             </button>
             <button
               type="button"
@@ -238,14 +258,14 @@ export function App() {
                 setSelectedRegion(null);
                 setHighlightedRegionId(null);
               }}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
+              className={`flex items-center justify-center gap-0.5 sm:gap-1 py-2 px-1 rounded-xl text-[10px] sm:text-[11px] font-bold transition-all ${
                 mode === 'chalsaek'
                   ? 'bg-white text-[#14233C] shadow-sm'
                   : 'text-[#7A6A60]'
               }`}
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span>기색 · 찰색</span>
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">기색 · 찰색</span>
             </button>
             <button
               type="button"
@@ -254,14 +274,14 @@ export function App() {
                 setSelectedRegion(null);
                 setHighlightedRegionId(null);
               }}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
+              className={`flex items-center justify-center gap-0.5 sm:gap-1 py-2 px-1 rounded-xl text-[10px] sm:text-[11px] font-bold transition-all ${
                 mode === 'iching'
                   ? 'bg-white text-[#9A6B2F] shadow-sm'
                   : 'text-[#7A6A60]'
               }`}
             >
-              <Compass className="w-3.5 h-3.5" />
-              <span>주역 · 학습</span>
+              <Compass className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">주역 · 학습</span>
             </button>
           </div>
 
@@ -297,9 +317,25 @@ export function App() {
         {/* Main Interactive Canvas */}
         <main className="flex-1 px-4 pt-3.5 space-y-3.5">
           {mode === 'chalsaek' ? (
-            <ChalsaekWizard />
+            <Suspense
+              fallback={
+                <div className="rounded-2xl bg-white border border-[#E5DBD0] p-8 text-center text-xs text-[#7A6A60]">
+                  기색 · 찰색 도구를 불러오는 중입니다...
+                </div>
+              }
+            >
+              <ChalsaekWizard />
+            </Suspense>
           ) : mode === 'iching' ? (
-            <IChingLearningApp />
+            <Suspense
+              fallback={
+                <div className="rounded-2xl bg-white border border-[#E5DBD0] p-8 text-center text-xs text-[#7A6A60]">
+                  주역 관상 학습실을 불러오는 중입니다...
+                </div>
+              }
+            >
+              <IChingLearningApp />
+            </Suspense>
           ) : (
             <>
               {/* 유년도 Age Slider (Physiognomy + Front Face) */}
@@ -510,6 +546,49 @@ export function App() {
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
       />
+
+      {/* Global Glossary Modal */}
+      {isGlobalGlossaryOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setIsGlobalGlossaryOpen(false)}
+        >
+          <div
+            className="w-full max-w-4xl max-h-[88vh] bg-[#FBF8F4] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 bg-white border-b border-[#EDE4DA] flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#14233C]">
+                  관상 · 역학 용어사전
+                </h2>
+                <p className="text-[11px] text-[#7A6A60]">
+                  궁금한 용어를 검색하고 확인한 뒤 닫기 버튼을 누르면 보던 화면으로 돌아갑니다
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsGlobalGlossaryOpen(false)}
+                className="p-1.5 rounded-full text-[#7A6A60] hover:bg-[#F5EFE8]"
+                aria-label="용어사전 닫기"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <GlossaryView
+                selectedTermId={globalGlossaryTermId}
+                onSelectTerm={setGlobalGlossaryTermId}
+                evidenceFilter="all"
+                returnLabel="보던 화면"
+                onReturn={() => setIsGlobalGlossaryOpen(false)}
+                canStepBackTerm={false}
+                onStepBackTerm={() => {}}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Consultation Modal */}
       <ConsultationModal

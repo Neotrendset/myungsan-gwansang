@@ -1,4 +1,4 @@
-import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+import { getSharedFaceLandmarker } from './sharedFaceLandmarker';
 
 export interface FaceProportionResult {
   upperRatio: number;
@@ -19,32 +19,10 @@ export interface FaceProportionResult {
   };
 }
 
-let landmarkerInstance: Promise<FaceLandmarker> | null = null;
-
-async function getProportionLandmarker(): Promise<FaceLandmarker> {
-  if (!landmarkerInstance) {
-    landmarkerInstance = (async () => {
-      const vision = await FilesetResolver.forVisionTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm',
-      );
-      return FaceLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-          delegate: 'GPU',
-        },
-        runningMode: 'IMAGE',
-        numFaces: 1,
-      });
-    })();
-  }
-  return landmarkerInstance;
-}
-
 export async function analyzeFaceProportions(
   image: HTMLImageElement,
 ): Promise<FaceProportionResult> {
-  const landmarker = await getProportionLandmarker();
+  const landmarker = await getSharedFaceLandmarker();
   const result = landmarker.detect(image);
   const lm = result.faceLandmarks?.[0];
   if (!lm || lm.length < 468) {

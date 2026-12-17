@@ -1,5 +1,5 @@
-import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 import { LusterState } from '../data/chalsaekData';
+import { getSharedFaceLandmarker } from './sharedFaceLandmarker';
 
 export interface AnalyzedROI {
   zoneId: string;
@@ -19,27 +19,7 @@ export interface FaceAnalysisResult {
   rois: AnalyzedROI[];
 }
 
-let landmarkerPromise: Promise<FaceLandmarker> | null = null;
-
-async function getFaceLandmarker(): Promise<FaceLandmarker> {
-  if (!landmarkerPromise) {
-    landmarkerPromise = (async () => {
-      const vision = await FilesetResolver.forVisionTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm',
-      );
-      return FaceLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-          delegate: 'GPU',
-        },
-        runningMode: 'IMAGE',
-        numFaces: 1,
-      });
-    })();
-  }
-  return landmarkerPromise;
-}
+// Shared FaceLandmarker is managed in sharedFaceLandmarker.ts
 
 interface PatchStats {
   r: number;
@@ -200,7 +180,7 @@ export async function analyzeFaceImage(
   options: { autoWhiteBalance?: boolean } = {},
 ): Promise<FaceAnalysisResult> {
   const { autoWhiteBalance = true } = options;
-  const landmarker = await getFaceLandmarker();
+  const landmarker = await getSharedFaceLandmarker();
 
   // Draw scaled image onto offscreen canvas (max 720px for fast pixel sampling)
   const maxDim = 720;

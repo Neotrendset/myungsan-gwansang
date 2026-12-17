@@ -241,6 +241,31 @@ export const Module1TheoryEncyclopedia: React.FC<Module1Props> = ({
               <EvidenceBadge tag="classical" />
             </div>
 
+            {/* 오행 5형 비교 일러스트 */}
+            <div className="rounded-2xl bg-[#FBF8F4] border border-[#EDE4DA] p-3 space-y-2">
+              <img
+                src="/images/five-elements-faces.jpg"
+                alt="오행 5형 얼굴형 비교 일러스트 (목·화·토·금·수형)"
+                className="w-full h-auto rounded-xl object-cover"
+              />
+              <div className="grid grid-cols-5 gap-1 text-center text-[10px] font-bold text-[#4A3E37]">
+                {(['wood', 'fire', 'earth', 'metal', 'water'] as FiveElementId[]).map((el) => (
+                  <button
+                    key={`img-lbl-${el}`}
+                    type="button"
+                    onClick={() => setSelectedElement(el)}
+                    className={`py-1 rounded-lg transition-colors ${
+                      selectedElement === el
+                        ? 'bg-[#14233C] text-white'
+                        : 'bg-white border border-[#EDE4DA]'
+                    }`}
+                  >
+                    {FIVE_ELEMENT_META[el].name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="flex flex-wrap gap-1.5">
               {(Object.keys(FIVE_ELEMENT_META) as FiveElementId[]).map((el) => {
                 const meta = FIVE_ELEMENT_META[el];

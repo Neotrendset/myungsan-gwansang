@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Award, CheckCircle2, ClipboardList, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
 import { QUIZ_QUESTIONS, RUBRIC_CASES } from '../../data/ichingData';
 import { resolveTrigramCandidates } from '../../utils/ichingLogic';
@@ -17,7 +17,22 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
 }) => {
   const [subTab, setSubTab] = useState<'quiz' | 'rubric'>('quiz');
   const [levelFilter, setLevelFilter] = useState<'전체' | '기초' | '중급' | '심화'>('전체');
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem('iching-quiz-answers-v1');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('iching-quiz-answers-v1', JSON.stringify(answers));
+    } catch {
+      // ignore storage errors
+    }
+  }, [answers]);
 
   // Rubric practice state
   const [caseIdx, setCaseIdx] = useState(0);
