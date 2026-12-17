@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   BookA,
   BookOpen,
@@ -14,10 +14,15 @@ import { EvidenceTag } from '../../types/iching';
 import { Module1TheoryEncyclopedia } from './Module1TheoryEncyclopedia';
 import { Module2FaceNinePalaces } from './Module2FaceNinePalaces';
 import { Module3HexagramSimulator } from './Module3HexagramSimulator';
-import { Module4ObservationLab } from './Module4ObservationLab';
 import { Module5QuizPractice } from './Module5QuizPractice';
 import { GlossaryView } from './GlossaryView';
 import { GlossaryText } from './GlossaryText';
+
+const Module4ObservationLab = lazy(() =>
+  import('./Module4ObservationLab').then((m) => ({
+    default: m.Module4ObservationLab,
+  })),
+);
 
 type ModuleId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'glossary';
 type ContentModuleId = Exclude<ModuleId, 'glossary'>;
@@ -193,31 +198,39 @@ export const IChingLearningApp: React.FC = () => {
         </div>
       </div>
 
-      {/* Keep Modules 1~5 mounted via CSS hidden so user state is preserved when visiting Glossary */}
-      <div className={activeModule === 'm1' ? 'block' : 'hidden'}>
+      {/* Active module body (unmounted when inactive to save mobile DOM/memory) */}
+      {activeModule === 'm1' && (
         <Module1TheoryEncyclopedia
           evidenceFilter={evidenceFilter}
           onOpenGlossary={handleOpenGlossaryFromModule}
         />
-      </div>
-      <div className={activeModule === 'm2' ? 'block' : 'hidden'}>
+      )}
+      {activeModule === 'm2' && (
         <Module2FaceNinePalaces
           evidenceFilter={evidenceFilter}
           onOpenGlossary={handleOpenGlossaryFromModule}
         />
-      </div>
-      <div className={activeModule === 'm3' ? 'block' : 'hidden'}>
+      )}
+      {activeModule === 'm3' && (
         <Module3HexagramSimulator onOpenGlossary={handleOpenGlossaryFromModule} />
-      </div>
-      <div className={activeModule === 'm4' ? 'block' : 'hidden'}>
-        <Module4ObservationLab onOpenGlossary={handleOpenGlossaryFromModule} />
-      </div>
-      <div className={activeModule === 'm5' ? 'block' : 'hidden'}>
+      )}
+      {activeModule === 'm4' && (
+        <Suspense
+          fallback={
+            <div className="rounded-2xl bg-white border border-[#E5DBD0] p-8 text-center text-xs text-[#7A6A60]">
+              관찰 · 비율 노트를 불러오는 중입니다...
+            </div>
+          }
+        >
+          <Module4ObservationLab onOpenGlossary={handleOpenGlossaryFromModule} />
+        </Suspense>
+      )}
+      {activeModule === 'm5' && (
         <Module5QuizPractice
           evidenceFilter={evidenceFilter}
           onOpenGlossary={handleOpenGlossaryFromModule}
         />
-      </div>
+      )}
       {activeModule === 'glossary' && (
         <GlossaryView
           selectedTermId={selectedTermId}

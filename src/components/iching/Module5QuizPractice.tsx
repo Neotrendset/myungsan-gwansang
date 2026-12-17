@@ -17,6 +17,7 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
 }) => {
   const [subTab, setSubTab] = useState<'quiz' | 'rubric'>('quiz');
   const [levelFilter, setLevelFilter] = useState<'전체' | '기초' | '중급' | '심화'>('전체');
+  const [onlyWrong, setOnlyWrong] = useState(false);
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
     try {
       const saved = localStorage.getItem('iching-quiz-answers-v1');
@@ -45,9 +46,19 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
     return QUIZ_QUESTIONS.filter((q) => {
       if (evidenceFilter !== 'all' && q.tag !== evidenceFilter) return false;
       if (levelFilter !== '전체' && q.level !== levelFilter) return false;
+      if (onlyWrong) {
+        const ans = answers[q.id];
+        if (ans === undefined || ans === q.correctIndex) return false;
+      }
       return true;
     });
-  }, [evidenceFilter, levelFilter]);
+  }, [evidenceFilter, levelFilter, onlyWrong, answers]);
+
+  const wrongCount = useMemo(() => {
+    return QUIZ_QUESTIONS.filter(
+      (q) => answers[q.id] !== undefined && answers[q.id] !== q.correctIndex,
+    ).length;
+  }, [answers]);
 
   const score = useMemo(() => {
     let correct = 0;
@@ -107,7 +118,7 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
         <div className="space-y-3">
           {/* Score & Filter Bar */}
           <div className="rounded-2xl bg-white border border-[#E5DBD0] p-3.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {(['전체', '기초', '중급', '심화'] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -122,6 +133,19 @@ export const Module5QuizPractice: React.FC<Module5Props> = ({
                   {lvl}
                 </button>
               ))}
+              {wrongCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyWrong((v) => !v)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                    onlyWrong
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                  }`}
+                >
+                  오답 복습 ({wrongCount})
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2">

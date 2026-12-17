@@ -30,6 +30,7 @@ import {
   AuraState,
 } from '../data/chalsaekData';
 import { analyzeFaceImage, FaceAnalysisResult } from '../utils/faceVisionAnalyzer';
+import { GlossaryText, OpenGlossaryHandler } from './iching/GlossaryText';
 
 interface ChalsaekRecord {
   id: string;
@@ -44,7 +45,13 @@ interface ChalsaekRecord {
 
 const HISTORY_KEY = 'chalsaek-history-v1';
 
-export const ChalsaekWizard: React.FC = () => {
+interface ChalsaekWizardProps {
+  onOpenGlossary?: OpenGlossaryHandler;
+}
+
+export const ChalsaekWizard: React.FC<ChalsaekWizardProps> = ({
+  onOpenGlossary,
+}) => {
   const [zoneId, setZoneId] = useState<string>('myeonggung');
   const [colorId, setColorId] = useState<string>('yellow');
   const [luster, setLuster] = useState<LusterState>('glossy');
@@ -807,7 +814,10 @@ export const ChalsaekWizard: React.FC = () => {
               <span>기색 길흉 · 윤기 판정</span>
             </div>
             <p className="text-[#3E332C]">
-              {luster === 'glossy' ? color.glossyFortune : color.dullFortune}
+              <GlossaryText
+                text={luster === 'glossy' ? color.glossyFortune : color.dullFortune}
+                onOpenGlossary={onOpenGlossary}
+              />
             </p>
           </div>
 
@@ -815,7 +825,9 @@ export const ChalsaekWizard: React.FC = () => {
             <div className="font-bold text-[#14233C] mb-1">
               부위({zone.domain}) &amp; 시제({tenseData.label})
             </div>
-            <p className="text-[#3E332C]">{zone.interpretation}</p>
+            <p className="text-[#3E332C]">
+              <GlossaryText text={zone.interpretation} onOpenGlossary={onOpenGlossary} />
+            </p>
             <p className="text-[#6B5B51] mt-1">{tenseData.meaning}</p>
           </div>
 

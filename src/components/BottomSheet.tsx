@@ -11,6 +11,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { AppMode, FaceRegion } from '../types/face';
+import { GlossaryText, OpenGlossaryHandler } from './iching/GlossaryText';
 
 interface BottomSheetProps {
   region: FaceRegion | null;
@@ -19,6 +20,7 @@ interface BottomSheetProps {
   onToggleCheck: (itemKey: string) => void;
   onClose: () => void;
   onOpenImageModal: (src: string, title: string) => void;
+  onOpenGlossary?: OpenGlossaryHandler;
 }
 
 export const BottomSheet: React.FC<BottomSheetProps> = ({
@@ -28,6 +30,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   onToggleCheck,
   onClose,
   onOpenImageModal,
+  onOpenGlossary,
 }) => {
   const [localTab, setLocalTab] = useState<'health' | 'physiognomy'>(
     mode === 'physiognomy' ? 'physiognomy' : 'health',
@@ -238,7 +241,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             <>
               {region.physiognomySummary && (
                 <p className="text-sm text-[#4A3E37] bg-[#FBF8F4] border border-[#EDE4DA] rounded-2xl p-3 leading-relaxed">
-                  {region.physiognomySummary}
+                  <GlossaryText text={region.physiognomySummary} onOpenGlossary={onOpenGlossary} />
                 </p>
               )}
 
@@ -249,10 +252,10 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                     className="rounded-2xl border border-[#EDE4DA] bg-white p-3.5"
                   >
                     <h3 className="text-sm font-bold text-[#9A6B2F] leading-snug">
-                      {trait.feature}
+                      <GlossaryText text={trait.feature} onOpenGlossary={onOpenGlossary} />
                     </h3>
                     <p className="text-sm text-[#3E332C] mt-1.5 leading-relaxed">
-                      {trait.interpretation}
+                      <GlossaryText text={trait.interpretation} onOpenGlossary={onOpenGlossary} />
                     </p>
                   </div>
                 ))}

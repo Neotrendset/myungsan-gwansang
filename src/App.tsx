@@ -70,6 +70,11 @@ export function App() {
   const [isConsultOpen, setIsConsultOpen] = useState(false);
   const [imageModal, setImageModal] = useState<{ src: string; title: string } | null>(null);
 
+  const handleOpenGlobalGlossary = (termId: string) => {
+    setGlobalGlossaryTermId(termId);
+    setIsGlobalGlossaryOpen(true);
+  };
+
   const [checkedIds, setCheckedIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -324,7 +329,7 @@ export function App() {
                 </div>
               }
             >
-              <ChalsaekWizard />
+              <ChalsaekWizard onOpenGlossary={handleOpenGlobalGlossary} />
             </Suspense>
           ) : mode === 'iching' ? (
             <Suspense
@@ -521,6 +526,7 @@ export function App() {
           setIsZoomed(false);
         }}
         onOpenImageModal={(src, title) => setImageModal({ src, title })}
+        onOpenGlossary={handleOpenGlobalGlossary}
       />
 
       {/* Search Modal */}
