@@ -13,6 +13,7 @@ import {
   Layers,
   Eye,
   MessageCircle,
+  Compass,
 } from 'lucide-react';
 import { AppMode, FaceRegion, SubViewType } from './types/face';
 import {
@@ -32,6 +33,7 @@ import { ChecklistModal } from './components/ChecklistModal';
 import { PhysiognomyGuideModal } from './components/PhysiognomyGuideModal';
 import { ChalsaekWizard } from './components/ChalsaekWizard';
 import { ConsultationModal } from './components/ConsultationModal';
+import { IChingLearningApp } from './components/iching/IChingLearningApp';
 
 const SUB_VIEWS: { id: SubViewType; label: string }[] = [
   { id: 'face', label: '정면 얼굴' },
@@ -135,7 +137,11 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-[#FBF8F4] text-[#261F1B] flex flex-col items-center">
-      <div className="w-full max-w-[480px] min-h-dvh flex flex-col relative pb-24">
+      <div
+        className={`w-full min-h-dvh flex flex-col relative pb-24 transition-all ${
+          mode === 'iching' ? 'max-w-5xl' : 'max-w-[480px]'
+        }`}
+      >
         {/* Sticky Top Header */}
         <header className="sticky top-0 z-30 bg-[#FBF8F4]/95 backdrop-blur-md border-b border-[#EDE4DA] px-4 pt-3 pb-2.5">
           <div className="flex items-center justify-between gap-2">
@@ -153,7 +159,9 @@ export function App() {
               <p className="text-[11px] text-[#7A6A60] mt-0.5 truncate">
                 {mode === 'chalsaek'
                   ? '윤기·시제·색채로 오늘의 기색과 찰색을 판독합니다'
-                  : viewInfo.subtitle}
+                  : mode === 'iching'
+                    ? '주역 음양·팔괘·64괘와 고전 관상학을 연결해 학습합니다'
+                    : viewInfo.subtitle}
               </p>
             </div>
 
@@ -192,7 +200,7 @@ export function App() {
           </div>
 
           {/* Mode Toggle */}
-          <div className="grid grid-cols-3 gap-1 mt-2.5 p-1 bg-[#EFE7DD] rounded-2xl">
+          <div className="grid grid-cols-4 gap-1 mt-2.5 p-1 bg-[#EFE7DD] rounded-2xl">
             <button
               type="button"
               onClick={() => {
@@ -239,10 +247,26 @@ export function App() {
               <Eye className="w-3.5 h-3.5" />
               <span>기색 · 찰색</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('iching');
+                setSelectedRegion(null);
+                setHighlightedRegionId(null);
+              }}
+              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
+                mode === 'iching'
+                  ? 'bg-white text-[#9A6B2F] shadow-sm'
+                  : 'text-[#7A6A60]'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>주역 · 학습</span>
+            </button>
           </div>
 
           {/* Sub-view Navigation Pills */}
-          {mode !== 'chalsaek' && (
+          {mode !== 'chalsaek' && mode !== 'iching' && (
             <div className="flex gap-1.5 mt-2.5 overflow-x-auto no-scrollbar">
               {SUB_VIEWS.map((tab) => {
                 const active = subView === tab.id;
@@ -274,6 +298,8 @@ export function App() {
         <main className="flex-1 px-4 pt-3.5 space-y-3.5">
           {mode === 'chalsaek' ? (
             <ChalsaekWizard />
+          ) : mode === 'iching' ? (
+            <IChingLearningApp />
           ) : (
             <>
               {/* 유년도 Age Slider (Physiognomy + Front Face) */}

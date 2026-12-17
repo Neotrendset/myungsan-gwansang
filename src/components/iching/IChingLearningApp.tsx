@@ -1,0 +1,137 @@
+import React, { useState } from 'react';
+import {
+  BookOpen,
+  Compass,
+  FileText,
+  FlaskConical,
+  GraduationCap,
+  Grid3X3,
+  Hexagon,
+  Info,
+} from 'lucide-react';
+import { EvidenceTag } from '../../types/iching';
+import { Module1TheoryEncyclopedia } from './Module1TheoryEncyclopedia';
+import { Module2FaceNinePalaces } from './Module2FaceNinePalaces';
+import { Module3HexagramSimulator } from './Module3HexagramSimulator';
+import { Module4ObservationLab } from './Module4ObservationLab';
+import { Module5QuizPractice } from './Module5QuizPractice';
+
+type ModuleId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5';
+
+const MODULES: { id: ModuleId; label: string; shortLabel: string; icon: React.ElementType }[] = [
+  { id: 'm1', label: '1. 이론 도감', shortLabel: '이론 도감', icon: BookOpen },
+  { id: 'm2', label: '2. 구궁·삼정 맵', shortLabel: '구궁·삼정', icon: Grid3X3 },
+  { id: 'm3', label: '3. 64괘 시뮬레이터', shortLabel: '64괘 실습', icon: Hexagon },
+  { id: 'm4', label: '4. 관찰·비율 노트', shortLabel: '관찰 노트', icon: FileText },
+  { id: 'm5', label: '5. 퀴즈·루브릭', shortLabel: '퀴즈 연습', icon: GraduationCap },
+];
+
+export const IChingLearningApp: React.FC = () => {
+  const [activeModule, setActiveModule] = useState<ModuleId>('m1');
+  const [evidenceFilter, setEvidenceFilter] = useState<'all' | EvidenceTag>('all');
+
+  return (
+    <div className="space-y-3.5">
+      {/* Top Module & Filter Bar */}
+      <div className="rounded-2xl bg-white border border-[#E5DBD0] p-3 space-y-2.5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Compass className="w-4 h-4 text-[#9A6B2F]" />
+            <div>
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#14233C]">
+                주역 관상법(역학관상법) 인터랙티브 학습실
+              </h2>
+              <p className="text-[10px] text-[#7A6A60]">
+                『주역』·『신상전편』·『마의상법』의 원리를 직접 조작하며 익힙니다
+              </p>
+            </div>
+          </div>
+
+          {/* [고전 전승] / [연구 모형] Filter Switch */}
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F5EFE8] border border-[#E5DBD0]">
+            <button
+              type="button"
+              onClick={() => setEvidenceFilter('all')}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                evidenceFilter === 'all'
+                  ? 'bg-[#14233C] text-white'
+                  : 'text-[#5C4E45]'
+              }`}
+            >
+              전체 보기
+            </button>
+            <button
+              type="button"
+              onClick={() => setEvidenceFilter('classical')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                evidenceFilter === 'classical'
+                  ? 'bg-[#8C581A] text-white'
+                  : 'text-[#8C581A]'
+              }`}
+            >
+              <BookOpen className="w-3 h-3" />
+              <span>고전 전승</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setEvidenceFilter('research')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                evidenceFilter === 'research'
+                  ? 'bg-[#284472] text-white'
+                  : 'text-[#284472]'
+              }`}
+            >
+              <FlaskConical className="w-3 h-3" />
+              <span>연구 모형</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 5 Module Tabs */}
+        <div className="grid grid-cols-5 gap-1">
+          {MODULES.map((m) => {
+            const Icon = m.icon;
+            const active = activeModule === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setActiveModule(m.id)}
+                className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold border transition-all ${
+                  active
+                    ? 'bg-[#9A6B2F] text-white border-[#9A6B2F] shadow-xs'
+                    : 'bg-[#FBF8F4] text-[#5C4E45] border-[#EDE4DA] hover:border-[#9A6B2F]/40'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden md:inline truncate">{m.label}</span>
+                <span className="md:hidden truncate">{m.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Scientific Limitation Notice */}
+      <div className="rounded-2xl bg-[#F4F7FC] border border-[#C6D4EC] px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-[#284472] leading-relaxed">
+        <Info className="w-4 h-4 shrink-0 mt-0.5" />
+        <span>
+          <strong>학습 안내:</strong> 얼굴 형태나 기색만으로 성격·질병·운명을 단정할 수 없습니다. 본 도구는 <strong>[고전 전승]</strong> 문헌 근거와 현대적 학습을 위한 <strong>[연구 모형]</strong> 알고리즘을 명확히 구분하여 원리를 탐구하도록 설계되었습니다.
+        </span>
+      </div>
+
+      {/* Active Module Body */}
+      {activeModule === 'm1' && (
+        <Module1TheoryEncyclopedia evidenceFilter={evidenceFilter} />
+      )}
+      {activeModule === 'm2' && (
+        <Module2FaceNinePalaces evidenceFilter={evidenceFilter} />
+      )}
+      {activeModule === 'm3' && <Module3HexagramSimulator />}
+      {activeModule === 'm4' && <Module4ObservationLab />}
+      {activeModule === 'm5' && (
+        <Module5QuizPractice evidenceFilter={evidenceFilter} />
+      )}
+    </div>
+  );
+};
