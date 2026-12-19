@@ -118,7 +118,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
               {region.palace && activeTab === 'physiognomy' && (
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#9A6B2F]/12 text-[#9A6B2F]">
-                    {region.palace}
+                    <GlossaryText text={region.palace} onOpenGlossary={onOpenGlossary} />
                   </span>
                   {region.fiveElements && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F5EFE8] text-[#5C4E45]">
@@ -264,7 +264,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
               {region.mindAdvice && (
                 <div className="rounded-2xl bg-[#9A6B2F]/10 border border-[#9A6B2F]/25 p-3.5 text-xs text-[#5E401B] leading-relaxed">
                   <strong className="block mb-1 font-bold">심상(心相) 조언</strong>
-                  {region.mindAdvice}
+                  <GlossaryText text={region.mindAdvice} onOpenGlossary={onOpenGlossary} />
                 </div>
               )}
             </>
