@@ -1,13 +1,20 @@
 import React, { useState } from 'react';
-import { X, Compass, Layers, ShieldAlert } from 'lucide-react';
-import { FIVE_ELEMENTS, THREE_JUNG, FOUR_DOK } from '../data/physiognomyGuideData';
+import { X, Compass, Layers, ShieldAlert, Hand } from 'lucide-react';
+import {
+  FIVE_ELEMENTS,
+  THREE_JUNG,
+  FOUR_DOK,
+  HAND_SHAPE_TITLE,
+  HAND_SHAPE_INTRO,
+  HAND_SHAPES,
+} from '../data/physiognomyGuideData';
 
 interface PhysiognomyGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-type GuideTab = 'five' | 'three' | 'four';
+type GuideTab = 'five' | 'three' | 'four' | 'hand';
 
 export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
   isOpen,
@@ -24,7 +31,7 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
         <div className="p-4 bg-white border-b border-[#EDE4DA] flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-[#14233C]">명산 관상 도감</h2>
-            <p className="text-xs text-[#7A6A60]">오행 5형 · 3정(초/중/말년) · 4독 종합 가이드</p>
+            <p className="text-xs text-[#7A6A60]">오행 5형 · 3정(초/중/말년) · 4독 · 손 모양 종합 가이드</p>
           </div>
           <button
             type="button"
@@ -37,7 +44,7 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 p-2.5 bg-white border-b border-[#EDE4DA]">
+        <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-1.5 p-2.5 bg-white border-b border-[#EDE4DA]">
           <button
             type="button"
             onClick={() => setTab('five')}
@@ -67,6 +74,16 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
           >
             <ShieldAlert className="w-3.5 h-3.5" />
             <span>4독 (四毒)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('hand')}
+            className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold transition-all ${
+              tab === 'hand' ? 'bg-[#9A6B2F] text-white' : 'bg-[#F5EFE8] text-[#6B5B51]'
+            }`}
+          >
+            <Hand className="w-3.5 h-3.5" />
+            <span>손 모양</span>
           </button>
         </div>
 
@@ -148,6 +165,25 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
                   <h3 className="text-sm font-bold text-[#9E3B57]">{dok.name}</h3>
                   <p className="text-xs font-semibold text-[#261F1B]">{dok.feature}</p>
                   <p className="text-xs text-[#4A3E37] leading-relaxed">{dok.effect}</p>
+                </div>
+              ))}
+            </>
+          )}
+
+          {tab === 'hand' && (
+            <>
+              <div className="bg-white border border-[#EDE4DA] rounded-2xl p-3 space-y-1.5">
+                <h3 className="text-sm font-bold text-[#14233C]">{HAND_SHAPE_TITLE}</h3>
+                {HAND_SHAPE_INTRO.map((text) => (
+                  <p key={text} className="text-xs text-[#5C4E45] leading-relaxed">{text}</p>
+                ))}
+              </div>
+              {HAND_SHAPES.map((section) => (
+                <div key={section.id} className="bg-white border border-[#EDE4DA] rounded-2xl p-3.5 space-y-2">
+                  <h4 className="text-sm font-bold text-[#9A6B2F]">{section.title}</h4>
+                  {section.paragraphs.map((text) => (
+                    <p key={text} className="text-xs text-[#3E332C] leading-relaxed">{text}</p>
+                  ))}
                 </div>
               ))}
             </>
