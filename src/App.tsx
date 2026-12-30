@@ -65,6 +65,7 @@ export function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [guideHandSectionId, setGuideHandSectionId] = useState<string | null>(null);
   const [isGlobalGlossaryOpen, setIsGlobalGlossaryOpen] = useState(false);
   const [globalGlossaryTermId, setGlobalGlossaryTermId] = useState('geunchwijusin');
   const [isConsultOpen, setIsConsultOpen] = useState(false);
@@ -535,6 +536,10 @@ export function App() {
         regions={ALL_REGIONS}
         onClose={() => setIsSearchOpen(false)}
         onSelectRegion={handleSelectFromSearch}
+        onSelectHandShape={(sectionId) => {
+          setGuideHandSectionId(sectionId);
+          setIsGuideOpen(true);
+        }}
       />
 
       {/* Checklist Modal */}
@@ -549,8 +554,13 @@ export function App() {
 
       {/* Physiognomy Guide Modal */}
       <PhysiognomyGuideModal
+        key={guideHandSectionId ?? 'guide'}
         isOpen={isGuideOpen}
-        onClose={() => setIsGuideOpen(false)}
+        handSectionId={guideHandSectionId}
+        onClose={() => {
+          setIsGuideOpen(false);
+          setGuideHandSectionId(null);
+        }}
       />
 
       {/* Global Glossary Modal */}

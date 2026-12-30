@@ -1,21 +1,26 @@
 import React, { useState, useMemo } from 'react';
-import { Search, X, ArrowRight } from 'lucide-react';
+import { Search, X, ArrowRight, Hand } from 'lucide-react';
 import { FaceRegion } from '../types/face';
+import { HAND_SHAPES, HandShapeSection } from '../data/physiognomyGuideData';
 
 interface SearchModalProps {
   isOpen: boolean;
   regions: FaceRegion[];
   onClose: () => void;
   onSelectRegion: (region: FaceRegion) => void;
+  onSelectHandShape: (sectionId: string) => void;
 }
 
-const QUICK_TAGS = ['다크서클', '입술', '코끝', '이마', '간', '신장', '위장', '재백궁', '명궁', '혀'];
+const stripSpaces = (text: string) => text.toLowerCase().replace(/\s+/g, '');
+
+const QUICK_TAGS = ['다크서클', '입술', '코끝', '이마', '간', '신장', '위장', '재백궁', '명궁', '혀', '손 모양'];
 
 export const SearchModal: React.FC<SearchModalProps> = ({
   isOpen,
   regions,
   onClose,
   onSelectRegion,
+  onSelectHandShape,
 }) => {
   const [query, setQuery] = useState('');
 
@@ -38,7 +43,48 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
   }, [query, regions]);
 
+  const handResults = useMemo(() => {
+    const q = stripSpaces(query);
+    if (!q) return { byTitle: [], byBody: [] };
+    const byTitle: { section: HandShapeSection; snippet: string }[] = [];
+    const byBody: typeof byTitle = [];
+    for (const section of HAND_SHAPES) {
+      const matched = section.paragraphs.find((p) => stripSpaces(p).includes(q));
+      const result = { section, snippet: matched ?? section.paragraphs[0] };
+      if (stripSpaces(`손 모양 ${section.title}`).includes(q)) byTitle.push(result);
+      else if (matched) byBody.push(result);
+    }
+    return { byTitle, byBody };
+  }, [query]);
+
   if (!isOpen) return null;
+
+  const resultCount =
+    results.length + handResults.byTitle.length + handResults.byBody.length;
+
+  const renderHandResult = ({ section, snippet }: { section: HandShapeSection; snippet: string }) => (
+    <button
+      key={`hand-${section.id}`}
+      type="button"
+      onClick={() => {
+        onSelectHandShape(section.id);
+        onClose();
+      }}
+      className="w-full text-left bg-white border border-[#EDE4DA] rounded-2xl p-3.5 hover:border-[#9A6B2F]/50 transition-colors flex items-center justify-between gap-3"
+    >
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-bold text-[#261F1B]">{section.title}</span>
+          <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium text-[#9A6B2F] bg-[#9A6B2F]/10 px-2 py-0.5 rounded-full">
+            <Hand className="w-3 h-3" />
+            손 모양
+          </span>
+        </div>
+        <p className="text-xs text-[#7A6A60] mt-1 line-clamp-2">{snippet}</p>
+      </div>
+      <ArrowRight className="w-4 h-4 text-[#A6978D] shrink-0" />
+    </button>
+  );
 
   return (
     <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex justify-center items-end sm:items-center">
@@ -50,7 +96,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="증상, 장기, 관상 용어 검색 (예: 다크서클, 위장, 재백궁)"
+            placeholder="증상, 장기, 관상 용어 검색 (예: 다크서클, 위장, 재백궁, 주걱형)"
             className="flex-1 text-sm bg-transparent outline-none text-[#261F1B] placeholder:text-[#A6978D]"
           />
           <button
@@ -79,12 +125,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
         {/* Results */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
-          {results.length === 0 ? (
+          {resultCount === 0 ? (
             <div className="text-center py-12 text-sm text-[#8A7A70]">
-              &ldquo;{query}&rdquo;에 해당하는 부위나 증상을 찾지 못했습니다.
+              &ldquo;{query}&rdquo;에 해당하는 내용을 찾지 못했습니다.
             </div>
           ) : (
-            results.map((region) => (
+            <>
+            {handResults.byTitle.map(renderHandResult)}
+            {results.map((region) => (
               <button
                 key={region.id}
                 type="button"
@@ -109,7 +157,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 </div>
                 <ArrowRight className="w-4 h-4 text-[#A6978D] shrink-0" />
               </button>
-            ))
+            ))}
+            {handResults.byBody.map(renderHandResult)}
+            </>
           )}
         </div>
       </div>

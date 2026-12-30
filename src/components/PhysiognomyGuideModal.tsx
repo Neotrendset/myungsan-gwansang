@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Compass, Layers, ShieldAlert, Hand } from 'lucide-react';
 import {
   FIVE_ELEMENTS,
@@ -12,6 +12,8 @@ import {
 interface PhysiognomyGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** 검색에서 열 때 바로 보여 줄 손 모양 항목. 바뀌면 key로 다시 마운트한다. */
+  handSectionId?: string | null;
 }
 
 type GuideTab = 'five' | 'three' | 'four' | 'hand';
@@ -19,9 +21,15 @@ type GuideTab = 'five' | 'three' | 'four' | 'hand';
 export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
   isOpen,
   onClose,
+  handSectionId = null,
 }) => {
-  const [tab, setTab] = useState<GuideTab>('five');
+  const [tab, setTab] = useState<GuideTab>(handSectionId ? 'hand' : 'five');
+  const targetRef = useRef<HTMLDivElement>(null);
   const [selectedElementId, setSelectedElementId] = useState<string>('wood');
+
+  useEffect(() => {
+    if (isOpen && handSectionId) targetRef.current?.scrollIntoView({ block: 'start' });
+  }, [isOpen, handSectionId]);
 
   if (!isOpen) return null;
 
@@ -179,7 +187,13 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
                 ))}
               </div>
               {HAND_SHAPES.map((section) => (
-                <div key={section.id} className="bg-white border border-[#EDE4DA] rounded-2xl p-3.5 space-y-2">
+                <div
+                  key={section.id}
+                  ref={section.id === handSectionId ? targetRef : undefined}
+                  className={`bg-white border rounded-2xl p-3.5 space-y-2 scroll-mt-4 ${
+                    section.id === handSectionId ? 'border-[#9A6B2F]' : 'border-[#EDE4DA]'
+                  }`}
+                >
                   <h4 className="text-sm font-bold text-[#9A6B2F]">{section.title}</h4>
                   {section.paragraphs.map((text) => (
                     <p key={text} className="text-xs text-[#3E332C] leading-relaxed">{text}</p>
