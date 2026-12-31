@@ -1,35 +1,41 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Compass, Layers, ShieldAlert, Hand } from 'lucide-react';
+import { X, Compass, Layers, ShieldAlert, Hand, Smile } from 'lucide-react';
 import {
   FIVE_ELEMENTS,
   THREE_JUNG,
   FOUR_DOK,
-  HAND_SHAPE_TITLE,
-  HAND_SHAPE_INTRO,
-  HAND_SHAPES,
+  GUIDE_ARTICLES,
+  GuideArticle,
 } from '../data/physiognomyGuideData';
 
 interface PhysiognomyGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** 검색에서 열 때 바로 보여 줄 손 모양 항목. 바뀌면 key로 다시 마운트한다. */
-  handSectionId?: string | null;
+  /** 검색에서 열 때 바로 보여 줄 도감 글 항목. 바뀌면 key로 다시 마운트한다. */
+  articleSectionId?: string | null;
 }
 
-type GuideTab = 'five' | 'three' | 'four' | 'hand';
+type GuideTab = 'five' | 'three' | 'four' | GuideArticle['id'];
+
+const ARTICLE_ICONS = { hand: Hand, teeth: Smile };
 
 export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
   isOpen,
   onClose,
-  handSectionId = null,
+  articleSectionId = null,
 }) => {
-  const [tab, setTab] = useState<GuideTab>(handSectionId ? 'hand' : 'five');
+  const [tab, setTab] = useState<GuideTab>(
+    () =>
+      GUIDE_ARTICLES.find((a) =>
+        [a.intro, ...a.sections].some((section) => section.id === articleSectionId),
+      )?.id ?? 'five',
+  );
   const targetRef = useRef<HTMLDivElement>(null);
   const [selectedElementId, setSelectedElementId] = useState<string>('wood');
 
   useEffect(() => {
-    if (isOpen && handSectionId) targetRef.current?.scrollIntoView({ block: 'start' });
-  }, [isOpen, handSectionId]);
+    if (isOpen && articleSectionId) targetRef.current?.scrollIntoView({ block: 'start' });
+  }, [isOpen, articleSectionId]);
 
   if (!isOpen) return null;
 
@@ -39,7 +45,7 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
         <div className="p-4 bg-white border-b border-[#EDE4DA] flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-[#14233C]">명산 관상 도감</h2>
-            <p className="text-xs text-[#7A6A60]">오행 5형 · 3정(초/중/말년) · 4독 · 손 모양 종합 가이드</p>
+            <p className="text-xs text-[#7A6A60]">오행 5형 · 3정(초/중/말년) · 4독 · 손 · 치아 종합 가이드</p>
           </div>
           <button
             type="button"
@@ -52,7 +58,7 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-1.5 p-2.5 bg-white border-b border-[#EDE4DA]">
+        <div className="grid grid-cols-3 gap-1.5 p-2.5 bg-white border-b border-[#EDE4DA]">
           <button
             type="button"
             onClick={() => setTab('five')}
@@ -83,16 +89,22 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
             <ShieldAlert className="w-3.5 h-3.5" />
             <span>4독 (四毒)</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setTab('hand')}
-            className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold transition-all ${
-              tab === 'hand' ? 'bg-[#9A6B2F] text-white' : 'bg-[#F5EFE8] text-[#6B5B51]'
-            }`}
-          >
-            <Hand className="w-3.5 h-3.5" />
-            <span>손 모양</span>
-          </button>
+          {GUIDE_ARTICLES.map((article) => {
+            const Icon = ARTICLE_ICONS[article.id];
+            return (
+              <button
+                key={article.id}
+                type="button"
+                onClick={() => setTab(article.id)}
+                className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                  tab === article.id ? 'bg-[#9A6B2F] text-white' : 'bg-[#F5EFE8] text-[#6B5B51]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{article.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -178,30 +190,30 @@ export const PhysiognomyGuideModal: React.FC<PhysiognomyGuideModalProps> = ({
             </>
           )}
 
-          {tab === 'hand' && (
-            <>
-              <div className="bg-white border border-[#EDE4DA] rounded-2xl p-3 space-y-1.5">
-                <h3 className="text-sm font-bold text-[#14233C]">{HAND_SHAPE_TITLE}</h3>
-                {HAND_SHAPE_INTRO.map((text) => (
-                  <p key={text} className="text-xs text-[#5C4E45] leading-relaxed">{text}</p>
-                ))}
-              </div>
-              {HAND_SHAPES.map((section) => (
+          {GUIDE_ARTICLES.filter((article) => article.id === tab).map((article) => (
+            <React.Fragment key={article.id}>
+              {[article.intro, ...article.sections].map((section) => (
                 <div
                   key={section.id}
-                  ref={section.id === handSectionId ? targetRef : undefined}
+                  ref={section.id === articleSectionId ? targetRef : undefined}
                   className={`bg-white border rounded-2xl p-3.5 space-y-2 scroll-mt-4 ${
-                    section.id === handSectionId ? 'border-[#9A6B2F]' : 'border-[#EDE4DA]'
+                    section.id === articleSectionId ? 'border-[#9A6B2F]' : 'border-[#EDE4DA]'
                   }`}
                 >
-                  <h4 className="text-sm font-bold text-[#9A6B2F]">{section.title}</h4>
+                  <h3
+                    className={`text-sm font-bold ${
+                      section === article.intro ? 'text-[#14233C]' : 'text-[#9A6B2F]'
+                    }`}
+                  >
+                    {section.title}
+                  </h3>
                   {section.paragraphs.map((text) => (
                     <p key={text} className="text-xs text-[#3E332C] leading-relaxed">{text}</p>
                   ))}
                 </div>
               ))}
-            </>
-          )}
+            </React.Fragment>
+          ))}
         </div>
       </div>
     </div>
